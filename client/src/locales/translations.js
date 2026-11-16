@@ -1,8 +1,8 @@
 export const translations = {
   en: {
     // Topbar & Nav
-    appName: 'Livestock Feed Optimizer',
-    appSubtitle: 'Balanced Feed Formulation',
+    appName: 'Vet Darpan',
+    appSubtitle: 'Livestock Feed Formulation',
     navHome: 'Home',
     navFeedPlan: 'New Feed Plan',
     navHistory: 'Feed Plan History',
@@ -20,7 +20,7 @@ export const translations = {
     switchExpert: 'Expert Console',
 
     // Crop Darpan Style Home Page
-    heroTitle: 'Livestock Feed Optimizer',
+    heroTitle: 'Vet Darpan',
     heroVersion: '',
     selectLivestock: 'Select Your Animal',
     cattle: 'Cattle',
@@ -219,8 +219,8 @@ export const translations = {
 
   te: {
     // Topbar & Nav
-    appName: 'పశు దాణా ఆప్టిమైజర్',
-    appSubtitle: 'సమతుల్య దాణా ప్రణాళిక',
+    appName: 'వెట్ దర్పణ్',
+    appSubtitle: 'సమతుల్య పశు దాణా ప్రణాళిక',
     navHome: 'హోమ్',
     navFeedPlan: 'నూతన దాణా ప్రణాళిక',
     navHistory: 'దాణా చరిత్ర',
@@ -238,7 +238,7 @@ export const translations = {
     switchExpert: 'నిపుణుల కన్సోల్',
 
     // Crop Darpan Style Home Page
-    heroTitle: 'పశు దాణా ఆప్టిమైజర్',
+    heroTitle: 'వెట్ దర్పణ్',
     heroVersion: '',
     selectLivestock: 'మీ పశువును ఎంచుకోండి',
     cattle: 'ఆవు (గోజాతి)',

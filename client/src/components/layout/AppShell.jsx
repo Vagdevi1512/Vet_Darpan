@@ -17,10 +17,10 @@ export function AppShell() {
       {/* Top Navigation Header */}
       <header className="crop-header">
         <Link to="/dashboard" className="crop-brand">
-          <span className="logo-mark" style={{ width: 36, height: 36, fontSize: 16 }}>LF</span>
+          <span className="logo-mark" style={{ width: 36, height: 36, fontSize: 16 }}>VD</span>
           <div>
-            <div className="crop-brand-title">{t('appName')}</div>
-            <div className="crop-brand-sub">{t('appSubtitle')}</div>
+            <div className="crop-brand-title">{t('appName') || (lang === 'te' ? 'వెట్ దర్పణ్' : 'Vet Darpan')}</div>
+            <div className="crop-brand-sub">{t('appSubtitle') || (lang === 'te' ? 'సమతుల్య పశు దాణా ప్రణాళిక' : 'Livestock Feed Formulation')}</div>
           </div>
         </Link>
 

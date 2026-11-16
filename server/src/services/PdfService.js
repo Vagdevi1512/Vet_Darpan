@@ -10,7 +10,7 @@ class PdfService {
     res.setHeader('Content-Disposition', `attachment; filename=feed-plan-${p.id}.pdf`);
     doc.pipe(res);
 
-    doc.fontSize(20).text('Livestock Feed Optimizer', { align: 'center' });
+    doc.fontSize(20).text('Vet Darpan - Livestock Feed Optimizer', { align: 'center' });
     doc.fontSize(11).text(`Feed plan #${p.id}${p.plan_name ? ` - ${p.plan_name}` : ''}`, { align: 'center' });
     doc.moveDown();
 

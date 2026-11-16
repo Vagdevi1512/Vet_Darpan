@@ -5,7 +5,7 @@ const options = {
   definition: {
     openapi: '3.0.0',
     info: {
-      title: 'Livestock Feed Optimizer API',
+      title: 'Vet Darpan API',
       version: '5.0.0',
       description:
         'Livestock feed planning API using the supplied ICAR 2024 and veterinary feed tables. Crop recommendation is not part of this version. OTP/SMS and Google sign-in run in development mode (OTP is returned in the response) until a gateway is configured.',
