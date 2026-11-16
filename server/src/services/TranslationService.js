@@ -1,3 +1,5 @@
+const fs = require('fs');
+const path = require('path');
 const { QueryTypes, DataTypes } = require('sequelize');
 const sequelize = require('../config/database');
 const Translation = require('../models/Translation');
@@ -241,7 +243,23 @@ class TranslationService {
       throw new ApiError(404, 'NOT_FOUND', `Translation key '${key}' not found.`);
     }
 
+    this.exportTranslationsToJsonFile().catch(() => {});
+
     return updatedRow;
+  }
+
+  /**
+   * Synchronizes current database translations to server/data/translations.json
+   */
+  static async exportTranslationsToJsonFile() {
+    try {
+      const data = await this.getAllTranslations();
+      const targetPath = path.resolve(__dirname, '../../data/translations.json');
+      fs.writeFileSync(targetPath, JSON.stringify({ success: true, ...data }, null, 2), 'utf-8');
+      console.log('[translations] Synchronized translations to server/data/translations.json');
+    } catch (err) {
+      console.warn('[translations] Warning: Could not sync to data/translations.json:', err.message);
+    }
   }
 
   /**
@@ -290,6 +308,8 @@ class TranslationService {
         type: QueryTypes.SELECT,
       }
     );
+
+    this.exportTranslationsToJsonFile().catch(() => {});
 
     return newRow;
   }
