@@ -10,6 +10,7 @@ import { NetworkError, Skeleton } from '../../components/ui/NetworkError';
 import { ingredientsApi } from '../../api/endpoints';
 import { useToast } from '../../context/ToastContext';
 import { INDIAN_STATES, getErrorMessage } from '../../utils/constants';
+import { BulkUploadPricesModal } from './BulkUploadPricesModal';
 
 export default function AdminIngredientPricesPage() {
   const { id: routeId } = useParams();
@@ -25,6 +26,7 @@ export default function AdminIngredientPricesPage() {
   const [form, setForm] = useState({ state: '', district: '', price_per_kg: '' });
   const [saving, setSaving] = useState(false);
   const [directorySearch, setDirectorySearch] = useState('');
+  const [showBulkModal, setShowBulkModal] = useState(false);
 
   // 1. Initial load of all active ingredients with default prices
   async function loadCatalog() {
@@ -153,6 +155,15 @@ export default function AdminIngredientPricesPage() {
           <p className="muted" style={{ margin: 0 }}>
             Configure default market prices per kg across Indian states and districts for any livestock feed ingredient.
           </p>
+        </div>
+        <div>
+          <PrimaryButton
+            type="button"
+            onClick={() => setShowBulkModal(true)}
+            style={{ padding: '10px 18px', fontSize: 14, background: '#166534', fontWeight: 600 }}
+          >
+            📂 Bulk Upload Prices (CSV/JSON)
+          </PrimaryButton>
         </div>
       </div>
 
@@ -367,6 +378,16 @@ export default function AdminIngredientPricesPage() {
           />
         )}
       </Card>
+
+      {showBulkModal && (
+        <BulkUploadPricesModal
+          onClose={() => setShowBulkModal(false)}
+          onSuccess={() => {
+            loadCatalog();
+            if (selectedId) loadSelectedPrices(selectedId);
+          }}
+        />
+      )}
     </div>
   );
 }

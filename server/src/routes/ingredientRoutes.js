@@ -13,6 +13,14 @@ router.use(auth);
  *   get:
  *     summary: Active ingredients with nutrient values and default prices for the farmer's region
  *     tags: [Ingredients]
+ * /api/ingredients/bulk/prices:
+ *   post:
+ *     summary: Bulk upload prices from CSV or JSON (VET_EXPERT or above)
+ *     tags: [Ingredients]
+ * /api/ingredients/bulk/ingredients:
+ *   post:
+ *     summary: Bulk upload ingredients from CSV or JSON (VET_EXPERT or above)
+ *     tags: [Ingredients]
  * /api/ingredients:
  *   get:
  *     summary: List ingredients (UC-18)
@@ -43,6 +51,15 @@ router.get('/catalog', asyncHandler(async (req, res) => {
   const user = req.query.state ? { state: req.query.state, district: req.query.district } : await IngredientService.regionOf(req.user.mobile_number);
   res.json(await IngredientService.catalog(user));
 }));
+
+router.post('/bulk/prices', requireRole('VET_EXPERT'), asyncHandler(async (req, res) => {
+  res.json(await IngredientService.bulkUploadPrices(req.body, req.user.mobile_number));
+}));
+
+router.post('/bulk/ingredients', requireRole('VET_EXPERT'), asyncHandler(async (req, res) => {
+  res.json(await IngredientService.bulkUploadIngredients(req.body, req.user.mobile_number));
+}));
+
 router.get('/', asyncHandler(async (req, res) => res.json(await IngredientService.list(req.query.active))));
 router.get('/:id', asyncHandler(async (req, res) => res.json(await IngredientService.get(req.params.id))));
 router.post('/', requireRole('VET_EXPERT'), asyncHandler(async (req, res) => {

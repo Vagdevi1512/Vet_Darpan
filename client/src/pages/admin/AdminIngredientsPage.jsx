@@ -7,6 +7,7 @@ import { Modal } from '../../components/ui/Modal';
 import { PrimaryButton, SecondaryButton, DangerButton, TextButton } from '../../components/ui/Button';
 import { NetworkError, Skeleton } from '../../components/ui/NetworkError';
 import { IngredientFormModal } from './IngredientFormModal';
+import { BulkUploadIngredientsModal } from './BulkUploadIngredientsModal';
 import { ingredientsApi } from '../../api/endpoints';
 import { useToast } from '../../context/ToastContext';
 import { getErrorMessage } from '../../utils/constants';
@@ -18,6 +19,7 @@ export default function AdminIngredientsPage() {
   const [modalMode, setModalMode] = useState(null); // 'add' | ingredient object
   const [saving, setSaving] = useState(false);
   const [toDeactivate, setToDeactivate] = useState(null);
+  const [showBulkModal, setShowBulkModal] = useState(false);
 
   async function load() {
     setError(false);
@@ -77,11 +79,20 @@ export default function AdminIngredientsPage() {
 
   return (
     <div>
-      <div className="page-title-row flex-between">
+      <div className="page-title-row flex-between" style={{ flexWrap: 'wrap', gap: 10 }}>
         <h1>Ingredient Management</h1>
-        <PrimaryButton onClick={() => setModalMode('add')} style={{ maxWidth: 200 }}>
-          + Add Ingredient
-        </PrimaryButton>
+        <div style={{ display: 'flex', gap: 10 }}>
+          <SecondaryButton
+            type="button"
+            onClick={() => setShowBulkModal(true)}
+            style={{ fontSize: 13, fontWeight: 600 }}
+          >
+            📂 Bulk Upload Ingredients (CSV/JSON)
+          </SecondaryButton>
+          <PrimaryButton onClick={() => setModalMode('add')} style={{ maxWidth: 200 }}>
+            + Add Ingredient
+          </PrimaryButton>
+        </div>
       </div>
 
       {ingredients === null && (
@@ -140,6 +151,13 @@ export default function AdminIngredientsPage() {
 
       {modalMode && (
         <IngredientFormModal initial={modalMode === 'add' ? null : modalMode} onClose={() => setModalMode(null)} onSubmit={handleSubmit} saving={saving} />
+      )}
+
+      {showBulkModal && (
+        <BulkUploadIngredientsModal
+          onClose={() => setShowBulkModal(false)}
+          onSuccess={load}
+        />
       )}
 
       {toDeactivate && (

@@ -38,6 +38,8 @@ export const ingredientsApi = {
   deactivate: (id) => client.patch(`/ingredients/${id}/deactivate`),
   prices: (id) => client.get(`/ingredients/${id}/prices`),
   upsertPrice: (id, payload) => client.put(`/ingredients/${id}/prices`, payload),
+  bulkUploadPrices: (payload) => client.post('/ingredients/bulk/prices', payload),
+  bulkUploadIngredients: (payload) => client.post('/ingredients/bulk/ingredients', payload),
 };
 
 export const feedPlansApi = {
