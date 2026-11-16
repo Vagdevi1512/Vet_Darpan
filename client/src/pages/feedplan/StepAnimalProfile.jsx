@@ -12,7 +12,7 @@ import { useLanguage } from '../../context/LanguageContext';
 const OTHER = '__OTHER__';
 
 export default function StepAnimalProfile({ animal, setAnimal, requirements, setRequirements, onNext }) {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [breeds, setBreeds] = useState([]);
@@ -65,20 +65,20 @@ export default function StepAnimalProfile({ animal, setAnimal, requirements, set
   }
 
   const lactationOptions = [
-    { value: 'EARLY', label: t('stageEarly') || 'Early (first 3 months)' },
-    { value: 'MID', label: t('stageMid') || 'Mid (3–6 months)' },
-    { value: 'LATE', label: t('stageLate') || 'Late (6+ months)' },
-    { value: 'DRY', label: t('stageDry') || 'Dry (pregnant, non-lactating)' },
+    { value: 'EARLY', label: t('stageEarly') || (lang === 'te' ? 'మొదటి దశ (మొదటి 3 నెలలు)' : 'Early (first 3 months)') },
+    { value: 'MID', label: t('stageMid') || (lang === 'te' ? 'మధ్య దశ (3-6 నెలలు)' : 'Mid (3–6 months)') },
+    { value: 'LATE', label: t('stageLate') || (lang === 'te' ? 'చివరి దశ (6+ నెలలు)' : 'Late (6+ months)') },
+    { value: 'DRY', label: t('stageDry') || (lang === 'te' ? 'పాలు ఇవ్వని దశ (చూడి పశువు)' : 'Dry (pregnant, non-lactating)') },
   ];
 
   const animalTypeOptions = [
-    { value: 'CATTLE', label: t('cattle') || 'Cattle' },
-    { value: 'BUFFALO', label: t('buffalo') || 'Buffalo' },
+    { value: 'CATTLE', label: t('cattle') || (lang === 'te' ? 'ఆవు (గోజాతి)' : 'Cattle') },
+    { value: 'BUFFALO', label: t('buffalo') || (lang === 'te' ? 'గేదె (మహిష జాతి)' : 'Buffalo') },
   ];
 
   const breedOptions = [
     ...breeds.map((b) => ({ value: b, label: b })),
-    { value: OTHER, label: t('otherBreed') || 'Other (enter manually)' },
+    { value: OTHER, label: t('otherBreed') || (lang === 'te' ? 'ఇతర జాతి (స్వయంగా నమోదు చేయండి)' : 'Other (enter manually)') },
   ];
 
   const comparison = requirements?.yield_comparison;
@@ -89,12 +89,12 @@ export default function StepAnimalProfile({ animal, setAnimal, requirements, set
       <form onSubmit={submit}>
         <Card style={{ padding: '24px 22px', borderRadius: 16 }}>
           <h3 style={{ marginTop: 0, marginBottom: 16, fontSize: 18, color: '#166534' }}>
-            {t('stepAnimalHeading') || 'Animal Details Intake'}
+            {t('stepAnimalHeading') || (lang === 'te' ? 'పశువు వివరాల నమోదు' : 'Animal Details Intake')}
           </h3>
 
           <div className="row-2col">
             <SelectDropdown
-              label={t('animalTypeLabel') || 'Animal Type'}
+              label={t('animalTypeLabel') || (lang === 'te' ? 'పశువు రకం' : 'Animal Type')}
               searchable={false}
               options={animalTypeOptions}
               value={animal.animal_type}
@@ -105,10 +105,10 @@ export default function StepAnimalProfile({ animal, setAnimal, requirements, set
               }}
             />
             <SelectDropdown
-              label={t('breedLabel') || 'Breed'}
+              label={t('breedLabel') || (lang === 'te' ? 'జాతి' : 'Breed')}
               options={breedOptions}
               value={breedChoice}
-              placeholder={animal.animal_type ? (t('selectBreedPlaceholder') || 'Select breed') : (t('selectAnimalFirst') || 'Select animal first')}
+              placeholder={animal.animal_type ? (t('selectBreedPlaceholder') || (lang === 'te' ? 'జాతిని ఎంచుకోండి' : 'Select breed')) : (t('selectAnimalFirst') || (lang === 'te' ? 'మొదట పశువును ఎంచుకోండి' : 'Select animal first'))}
               onChange={(v) => {
                 setBreedChoice(v);
                 set('breed_name', v === OTHER ? '' : v);
@@ -118,16 +118,16 @@ export default function StepAnimalProfile({ animal, setAnimal, requirements, set
 
           {breedChoice === OTHER && (
             <InputField
-              label={t('breedNameLabel') || 'Breed Name'}
+              label={t('breedNameLabel') || (lang === 'te' ? 'జాతి పేరు' : 'Breed Name')}
               value={animal.breed_name}
               onChange={(e) => set('breed_name', e.target.value)}
-              placeholder={t('enterBreedPlaceholder') || 'Enter breed name'}
+              placeholder={t('enterBreedPlaceholder') || (lang === 'te' ? 'జాతి పేరును నమోదు చేయండి' : 'Enter breed name')}
             />
           )}
 
           <div className="row-2col">
             <InputField
-              label={t('bodyWeightLabel') || 'Approximate Body Weight (kg)'}
+              label={t('bodyWeightLabel') || (lang === 'te' ? 'సుమారు శరీర బరువు (కిలోలు)' : 'Approximate Body Weight (kg)')}
               type="number"
               min="1"
               step="1"
@@ -135,32 +135,33 @@ export default function StepAnimalProfile({ animal, setAnimal, requirements, set
               onChange={(e) => set('body_weight_kg', e.target.value)}
             />
             <SelectDropdown
-              label={t('lactationStageLabel') || 'Stage of Lactation'}
+              label={t('lactationStageLabel') || (lang === 'te' ? 'పాల దశ' : 'Stage of Lactation')}
               searchable={false}
               options={lactationOptions}
               value={animal.lactation_stage}
+              placeholder={t('selectPlaceholder') || (lang === 'te' ? 'ఎంచుకోండి...' : 'Select…')}
               onChange={(v) => set('lactation_stage', v)}
             />
           </div>
 
           <div className="row-2col">
             <InputField
-              label={t('actualYieldLabel') || 'Actual Milk Yield (litres/day)'}
+              label={t('actualYieldLabel') || (lang === 'te' ? 'రోజువారీ పాల దిగుబడి (లీటర్లు)' : 'Actual Milk Yield (litres/day)')}
               type="number"
               min="0"
               step="0.1"
               value={animal.actual_milk_yield_l}
               onChange={(e) => set('actual_milk_yield_l', e.target.value)}
-              hint={isDry ? (t('dryAnimalHint') || 'Enter 0 for dry animals') : undefined}
+              hint={isDry ? (t('dryAnimalHint') || (lang === 'te' ? 'పాలు ఇవ్వని పశువులకు 0 నమోదు చేయండి' : 'Enter 0 for dry animals')) : undefined}
             />
             <InputField
-              label={t('milkFatLabel') || 'Milk Fat (%)'}
+              label={t('milkFatLabel') || (lang === 'te' ? 'పాల వెన్న శాతం (%)' : 'Milk Fat (%)')}
               type="number"
               min="0"
               step="0.1"
               value={animal.milk_fat_pct}
               onChange={(e) => set('milk_fat_pct', e.target.value)}
-              hint={Number(animal.actual_milk_yield_l) === 0 && animal.actual_milk_yield_l !== '' ? (t('milkFatZeroHint') || 'Not needed for dry animals') : undefined}
+              hint={Number(animal.actual_milk_yield_l) === 0 && animal.actual_milk_yield_l !== '' ? (t('milkFatZeroHint') || (lang === 'te' ? 'పాలు ఇవ్వని పశువులకు అవసరం లేదు' : 'Not needed for dry animals')) : undefined}
             />
           </div>
 
@@ -178,8 +179,8 @@ export default function StepAnimalProfile({ animal, setAnimal, requirements, set
               style={{ width: '100%', padding: '12px 18px', fontSize: 15, fontWeight: 700 }}
             >
               {loading
-                ? (t('calculating') || 'Processing...')
-                : (t('continueToIngredientsBtn') || 'Continue to Feed Ingredients →')}
+                ? (t('calculating') || (lang === 'te' ? 'లెక్కిస్తోంది...' : 'Processing...'))
+                : (t('continueToIngredientsBtn') || (lang === 'te' ? 'దాణా పదార్థాలకు వెళ్ళండి →' : 'Continue to Feed Ingredients →'))}
             </PrimaryButton>
           </div>
         </Card>

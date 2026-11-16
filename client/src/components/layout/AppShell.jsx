@@ -95,10 +95,10 @@ export function AppShell() {
           ) : (
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <Link to="/login" className="btn btn-secondary btn-sm" style={{ padding: '6px 12px', fontSize: 13 }}>
-                {t('login') || 'Log In'}
+                {t('login') || (lang === 'te' ? 'లాగిన్' : 'Log In')}
               </Link>
               <Link to="/register" className="btn btn-primary btn-sm" style={{ padding: '6px 14px', fontSize: 13, fontWeight: 600 }}>
-                {t('signUp') || 'Sign Up'}
+                {t('signUp') || (lang === 'te' ? 'నమోదు' : 'Sign Up')}
               </Link>
             </div>
           )}

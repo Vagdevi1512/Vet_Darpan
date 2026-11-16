@@ -1,14 +1,19 @@
 import { useId, useMemo, useRef, useState, useEffect } from 'react';
+import { useLanguage } from '../../context/LanguageContext';
 
 /**
  * options: [{ value, label }]
  * Searchable single-select. Falls back to a plain <select> for very short lists.
  */
-export function SelectDropdown({ label, error, hint, options, value, onChange, placeholder = 'Select…', searchable = true, className = '' }) {
+export function SelectDropdown({ label, error, hint, options, value, onChange, placeholder, searchable = true, className = '' }) {
+  const { lang, t } = useLanguage();
   const id = useId();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const wrapRef = useRef(null);
+
+  const defaultPlaceholder = t('selectPlaceholder') || (lang === 'te' ? 'ఎంచుకోండి...' : 'Select…');
+  const activePlaceholder = placeholder || defaultPlaceholder;
 
   useEffect(() => {
     function onClickOutside(e) {
@@ -33,7 +38,7 @@ export function SelectDropdown({ label, error, hint, options, value, onChange, p
         <select id={id} value={value ?? ''} onChange={(e) => onChange(e.target.value)} aria-invalid={!!error}>
           {!hasEmptyOption && (
             <option value="" disabled>
-              {placeholder}
+              {activePlaceholder}
             </option>
           )}
           {options.map((o) => (
@@ -58,7 +63,7 @@ export function SelectDropdown({ label, error, hint, options, value, onChange, p
           aria-expanded={open}
           aria-invalid={!!error}
           value={open ? query : selected?.label || ''}
-          placeholder={placeholder}
+          placeholder={activePlaceholder}
           onFocus={() => {
             setOpen(true);
             setQuery('');
@@ -67,7 +72,7 @@ export function SelectDropdown({ label, error, hint, options, value, onChange, p
         />
         {open && (
           <div className="dropdown-menu" role="listbox">
-            {filtered.length === 0 && <div className="dropdown-menu-item muted">No matches</div>}
+            {filtered.length === 0 && <div className="dropdown-menu-item muted">{lang === 'te' ? 'సరిపోలేవి లేవు' : 'No matches'}</div>}
             {filtered.map((o) => (
               <div
                 key={o.value}

@@ -17,7 +17,7 @@ function toE164(val) {
 
 export default function FarmerLoginPage() {
   const { login } = useAuth();
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   const navigate = useNavigate();
 
   const [mobile, setMobile] = useState('');
@@ -28,7 +28,7 @@ export default function FarmerLoginPage() {
   async function handleLogin(e) {
     if (e) e.preventDefault();
     if (!mobile.trim() || !password) {
-      setError(t('fillAllFields') || 'Please enter your mobile number and password.');
+      setError(t('fillAllFields') || (lang === 'te' ? 'దయచేసి మీ మొబైల్ నంబర్ మరియు పాస్‌వర్డ్ నమోదు చేయండి.' : 'Please enter your mobile number and password.'));
       return;
     }
     setLoading(true);
@@ -43,7 +43,7 @@ export default function FarmerLoginPage() {
         navigate('/profile');
       }
     } catch (err) {
-      setError(getErrorMessage(err, 'Invalid mobile number or password.'));
+      setError(getErrorMessage(err, lang === 'te' ? 'చెల్లని మొబైల్ నంబర్ లేదా పాస్‌వర్డ్.' : 'Invalid mobile number or password.'));
     } finally {
       setLoading(false);
     }
@@ -54,10 +54,10 @@ export default function FarmerLoginPage() {
       <Card style={{ padding: '28px 24px', borderRadius: 14, boxShadow: '0 4px 18px rgba(0,0,0,0.06)' }}>
         <div style={{ textAlign: 'center', marginBottom: 20 }}>
           <h2 style={{ margin: '0 0 6px', color: '#166534', fontSize: 22 }}>
-            {t('farmerLoginTitle') || 'Farmer Login'}
+            {t('farmerLoginTitle') || (lang === 'te' ? 'రైతు లాగిన్' : 'Farmer Login')}
           </h2>
           <p className="muted" style={{ margin: 0, fontSize: 13 }}>
-            {t('farmerLoginSubtitle') || 'Log in to view your saved feed plans and monitor production improvements.'}
+            {t('farmerLoginSubtitle') || (lang === 'te' ? 'మీ సేవ్ చేసిన దాణా ప్రణాళికలను చూడటానికి మరియు పాల దిగుబడిని పర్యవేక్షించడానికి లాగిన్ అవ్వండి.' : 'Log in to view your saved feed plans and monitor production improvements.')}
           </p>
         </div>
 
@@ -69,16 +69,16 @@ export default function FarmerLoginPage() {
 
         <form onSubmit={handleLogin}>
           <InputField
-            label={t('mobileNumber') || 'Mobile Number'}
+            label={t('mobileNumber') || (lang === 'te' ? 'మొబైల్ నంబర్' : 'Mobile Number')}
             type="tel"
-            placeholder="e.g. 9876543210"
+            placeholder={lang === 'te' ? 'ఉదా. 9876543210' : 'e.g. 9876543210'}
             value={mobile}
             onChange={(e) => setMobile(e.target.value)}
             required
           />
 
           <InputField
-            label={t('password') || 'Password'}
+            label={t('password') || (lang === 'te' ? 'పాస్‌వర్డ్' : 'Password')}
             type="password"
             placeholder="••••••••"
             value={password}
@@ -88,30 +88,30 @@ export default function FarmerLoginPage() {
 
           <div style={{ marginTop: 20 }}>
             <PrimaryButton type="submit" loading={loading} style={{ width: '100%', padding: '12px', fontSize: 15, fontWeight: 700 }}>
-              {t('login') || 'Log In'}
+              {t('login') || (lang === 'te' ? 'లాగిన్' : 'Log In')}
             </PrimaryButton>
           </div>
         </form>
 
         <div style={{ marginTop: 20, paddingTop: 16, borderTop: '1px solid var(--border)', textAlign: 'center', fontSize: 13 }}>
           <p style={{ margin: '0 0 10px', color: '#475569' }}>
-            {t('noAccountPrompt') || "Don't have an account?"}{' '}
+            {t('noAccountPrompt') || (lang === 'te' ? 'ఖాతా లేదా?' : "Don't have an account?")}{' '}
             <Link to="/register" style={{ fontWeight: 600, color: '#166534' }}>
-              {t('signUpNow') || 'Sign Up Here'}
+              {t('signUpNow') || (lang === 'te' ? 'ఇక్కడ నమోదు చేసుకోండి' : 'Sign Up Here')}
             </Link>
           </p>
 
           <div style={{ marginTop: 12 }}>
             <Link to="/dashboard">
               <SecondaryButton style={{ width: '100%', fontSize: 13 }}>
-                {t('useWithoutLogin') || 'Continue without Login (Guest)'}
+                {t('useWithoutLogin') || (lang === 'te' ? 'లాగిన్ లేకుండా కొనసాగించండి (అతిథి)' : 'Continue without Login (Guest)')}
               </SecondaryButton>
             </Link>
           </div>
 
           <div style={{ marginTop: 16, fontSize: 12 }}>
             <Link to="/expert-home" style={{ color: '#64748b', textDecoration: 'underline' }}>
-              {t('veterinaryPortalLink') || 'Veterinary Expert / Admin Portal'}
+              {t('veterinaryPortalLink') || (lang === 'te' ? 'వెటర్నరీ నిపుణులు / అడ్మిన్ పోర్టల్' : 'Veterinary Expert / Admin Portal')}
             </Link>
           </div>
         </div>

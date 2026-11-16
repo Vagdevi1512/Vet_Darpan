@@ -278,19 +278,19 @@ export default function DashboardPage() {
             <div>
               <h3 style={{ margin: 0, fontSize: 16, color: '#166534' }}>
                 {user?.role === 'ADMIN'
-                  ? (t('adminPortalTitle') || 'Administrator Control Center')
+                  ? (t('adminPortalTitle') || (lang === 'te' ? 'నిర్వాహకుల నియంత్రణ కేంద్రం' : 'Administrator Control Center'))
                   : user?.role === 'VET_EXPERT'
-                  ? (t('vetPortalTitle') || 'Veterinary Expert Portal')
-                  : (t('portalLoginCardTitle') || 'Portal Login (Farmer / Expert / Admin)')}
+                  ? (t('vetPortalTitle') || (lang === 'te' ? 'వెటర్నరీ నిపుణుల పోర్టల్' : 'Veterinary Expert Portal'))
+                  : (t('portalLoginCardTitle') || (lang === 'te' ? 'పోర్టల్ లాగిన్ (రైతు / నిపుణులు / అడ్మిన్)' : 'Portal Login (Farmer / Expert / Admin)'))}
               </h3>
             </div>
             <Link to={user?.role === 'ADMIN' ? '/admin' : '/expert-home'}>
               <PrimaryButton style={{ fontSize: 13, whiteSpace: 'nowrap' }}>
                 {user?.role === 'ADMIN'
-                  ? (t('goToAdminDashboard') || 'Go to Admin Dashboard →')
+                  ? (t('goToAdminDashboard') || (lang === 'te' ? 'అడ్మిన్ డ్యాష్‌బోర్డ్‌కు వెళ్లండి →' : 'Go to Admin Dashboard →'))
                   : user?.role === 'VET_EXPERT'
-                  ? (t('goToExpertConsole') || 'Go to Expert Console →')
-                  : (t('goToLoginPage') || 'Go to Login Page →')}
+                  ? (t('goToExpertConsole') || (lang === 'te' ? 'నిపుణుల కన్సోల్‌కు వెళ్లండి →' : 'Go to Expert Console →'))
+                  : (t('goToLoginPage') || (lang === 'te' ? 'లాగిన్ పేజీకి వెళ్లండి →' : 'Go to Login Page →'))}
               </PrimaryButton>
             </Link>
           </div>

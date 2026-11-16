@@ -17,7 +17,7 @@ function toE164(val) {
 
 export default function FarmerRegisterPage() {
   const { register } = useAuth();
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   const navigate = useNavigate();
 
   const [mobile, setMobile] = useState('');
@@ -32,17 +32,17 @@ export default function FarmerRegisterPage() {
     setError('');
 
     if (!mobile.trim() || !password || !confirmPassword) {
-      setError(t('fillRequiredFields') || 'Please enter mobile number, password, and confirm password.');
+      setError(t('fillRequiredFields') || (lang === 'te' ? 'దయచేసి మొబైల్ నంబర్, పాస్‌వర్డ్ మరియు నిర్ధారణ పాస్‌వర్డ్‌లను నమోదు చేయండి.' : 'Please enter mobile number, password, and confirm password.'));
       return;
     }
 
     if (password !== confirmPassword) {
-      setError(t('passwordsDoNotMatch') || 'Passwords do not match. Please re-enter.');
+      setError(t('passwordsDoNotMatch') || (lang === 'te' ? 'పాస్‌వర్డ్‌లు సరిపోలడం లేదు. దయచేసి మళ్లీ నమోదు చేయండి.' : 'Passwords do not match. Please re-enter.'));
       return;
     }
 
     if (password.length < 6) {
-      setError(t('passwordMinLength') || 'Password must be at least 6 characters long.');
+      setError(t('passwordMinLength') || (lang === 'te' ? 'పాస్‌వర్డ్ కనీసం 6 అక్షరాలు ఉండాలి.' : 'Password must be at least 6 characters long.'));
       return;
     }
 
@@ -55,7 +55,7 @@ export default function FarmerRegisterPage() {
       });
       navigate('/profile');
     } catch (err) {
-      setError(getErrorMessage(err, 'Could not create account. Please try again.'));
+      setError(getErrorMessage(err, lang === 'te' ? 'ఖాతాను సృష్టించడం సాధ్యం కాలేదు. దయచేసి మళ్లీ ప్రయత్నించండి.' : 'Could not create account. Please try again.'));
     } finally {
       setLoading(false);
     }
@@ -66,10 +66,10 @@ export default function FarmerRegisterPage() {
       <Card style={{ padding: '28px 24px', borderRadius: 14, boxShadow: '0 4px 18px rgba(0,0,0,0.06)' }}>
         <div style={{ textAlign: 'center', marginBottom: 20 }}>
           <h2 style={{ margin: '0 0 6px', color: '#166534', fontSize: 22 }}>
-            {t('farmerRegisterTitle') || 'Farmer Sign Up'}
+            {t('farmerRegisterTitle') || (lang === 'te' ? 'రైతు నమోదు' : 'Farmer Sign Up')}
           </h2>
           <p className="muted" style={{ margin: 0, fontSize: 13 }}>
-            {t('farmerRegisterSubtitle') || 'Create an account to save your feed formulations and track your livestock productivity improvements.'}
+            {t('farmerRegisterSubtitle') || (lang === 'te' ? 'మీ దాణా ప్రణాళికలను భద్రపరచడానికి మరియు పశువుల ఉత్పాదకతను ట్రాక్ చేయడానికి ఖాతాను సృష్టించండి.' : 'Create an account to save your feed formulations and track your livestock productivity improvements.')}
           </p>
         </div>
 
@@ -81,35 +81,35 @@ export default function FarmerRegisterPage() {
 
         <form onSubmit={handleRegister}>
           <InputField
-            label={t('mobileNumber') || 'Mobile Number'}
+            label={t('mobileNumber') || (lang === 'te' ? 'మొబైల్ నంబర్' : 'Mobile Number')}
             type="tel"
-            placeholder="e.g. 9876543210"
+            placeholder={lang === 'te' ? 'ఉదా. 9876543210' : 'e.g. 9876543210'}
             value={mobile}
             onChange={(e) => setMobile(e.target.value)}
             required
           />
 
           <InputField
-            label={`${t('farmerNameLabel') || 'Farmer Name'} (${t('optional') || 'Optional'})`}
+            label={`${t('farmerNameLabel') || (lang === 'te' ? 'రైతు పేరు' : 'Farmer Name')} (${t('optional') || (lang === 'te' ? 'ఐచ్ఛికం' : 'Optional')})`}
             type="text"
-            placeholder="e.g. Ramesh"
+            placeholder={lang === 'te' ? 'ఉదా. రమేష్' : 'e.g. Ramesh'}
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
 
           <InputField
-            label={t('password') || 'Password'}
+            label={t('password') || (lang === 'te' ? 'పాస్‌వర్డ్' : 'Password')}
             type="password"
-            placeholder="At least 6 characters"
+            placeholder={lang === 'te' ? 'కనీసం 6 అక్షరాలు' : 'At least 6 characters'}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
           />
 
           <InputField
-            label={t('confirmPassword') || 'Confirm Password'}
+            label={t('confirmPassword') || (lang === 'te' ? 'పాస్‌వర్డ్‌ను నిర్ధారించండి' : 'Confirm Password')}
             type="password"
-            placeholder="Re-enter password"
+            placeholder={lang === 'te' ? 'పాస్‌వర్డ్‌ను మళ్లీ నమోదు చేయండి' : 'Re-enter password'}
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
             required
@@ -117,23 +117,23 @@ export default function FarmerRegisterPage() {
 
           <div style={{ marginTop: 20 }}>
             <PrimaryButton type="submit" loading={loading} style={{ width: '100%', padding: '12px', fontSize: 15, fontWeight: 700 }}>
-              {t('signUpBtn') || 'Sign Up & Continue'}
+              {t('signUpBtn') || (lang === 'te' ? 'నమోదు చేసుకుని కొనసాగించండి' : 'Sign Up & Continue')}
             </PrimaryButton>
           </div>
         </form>
 
         <div style={{ marginTop: 20, paddingTop: 16, borderTop: '1px solid var(--border)', textAlign: 'center', fontSize: 13 }}>
           <p style={{ margin: '0 0 10px', color: '#475569' }}>
-            {t('haveAccountPrompt') || 'Already registered?'}{' '}
+            {t('haveAccountPrompt') || (lang === 'te' ? 'ఇప్పటికే నమోదు చేసుకున్నారా?' : 'Already registered?')}{' '}
             <Link to="/login" style={{ fontWeight: 600, color: '#166534' }}>
-              {t('login') || 'Log In'}
+              {t('login') || (lang === 'te' ? 'లాగిన్' : 'Log In')}
             </Link>
           </p>
 
           <div style={{ marginTop: 12 }}>
             <Link to="/dashboard">
               <SecondaryButton style={{ width: '100%', fontSize: 13 }}>
-                {t('useWithoutLogin') || 'Continue without Sign Up (Guest)'}
+                {t('useWithoutLogin') || (lang === 'te' ? 'నమోదు లేకుండా కొనసాగించండి (అతిథి)' : 'Continue without Sign Up (Guest)')}
               </SecondaryButton>
             </Link>
           </div>
