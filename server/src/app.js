@@ -32,6 +32,11 @@ app.get('/api/health', async (req, res) => {
 
 app.use('/api', apiRoutes);
 
+const path = require('path');
+const clientDist = path.join(__dirname, '../../client/dist');
+app.use(express.static(clientDist));
+app.get(/^\/(?!api).*/, (req, res) => res.sendFile(path.join(clientDist, 'index.html')));
+
 app.use((req, res) => {
   res.status(404).json({ error: 'NOT_FOUND', message: 'Route not found.', details: {} });
 });
