@@ -99,24 +99,18 @@ export default function AdminDashboardPage() {
           <span className="stat-value">
             {stats.loading ? '…' : stats.ingredientCount ?? '30+'}
           </span>
-          <span style={{ fontSize: 12, color: '#64748b' }}>ICAR 2024 Nutritional Master</span>
+          <span style={{ fontSize: 12, color: '#64748b' }}>Nutritional Requirements Master</span>
         </Card>
       </div>
 
       {/* Admin Action Cards */}
-      <div className="card-grid cols-2" style={{ gap: 20 }}>
+      <div className="card-grid cols-3" style={{ gap: 20 }}>
         {/* User Administration */}
         <Card>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 14 }}>
-            <span style={{ fontSize: 36 }}>🧑‍🤝‍🧑</span>
-            <div>
-              <h3 style={{ margin: 0 }}>User & Role Administration</h3>
-              <span className="badge badge-admin" style={{ marginTop: 4 }}>Security & Accounts</span>
-            </div>
+          <div style={{ marginBottom: 14 }}>
+            <h3 style={{ margin: '0 0 6px' }}>User & Role Administration</h3>
+            <span className="badge badge-admin">Security & Accounts</span>
           </div>
-          <p className="muted" style={{ fontSize: 13, lineHeight: 1.5 }}>
-            View and manage all registered staff accounts (Administrators and Veterinary Experts). Change user roles, activate or deactivate system access.
-          </p>
           <div style={{ marginTop: 18 }}>
             <Link to="/admin/users">
               <PrimaryButton style={{ width: '100%' }}>Manage Users & Roles →</PrimaryButton>
@@ -126,16 +120,10 @@ export default function AdminDashboardPage() {
 
         {/* Ingredients Catalog */}
         <Card>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 14 }}>
-            <span style={{ fontSize: 36 }}>🧪</span>
-            <div>
-              <h3 style={{ margin: 0 }}>Feed Ingredient Catalog</h3>
-              <span className="badge badge-vet_expert" style={{ marginTop: 4 }}>ICAR 2024 Standards</span>
-            </div>
+          <div style={{ marginBottom: 14 }}>
+            <h3 style={{ margin: '0 0 6px' }}>Feed Ingredient Catalog</h3>
+            <span className="badge badge-vet_expert">Nutritional Standards</span>
           </div>
-          <p className="muted" style={{ fontSize: 13, lineHeight: 1.5 }}>
-            Full administrative governance over livestock feed ingredients, Dry Matter %, Crude Protein, TDN, Calcium, Phosphorus, and maximum inclusion limits.
-          </p>
           <div style={{ marginTop: 18 }}>
             <Link to="/admin/ingredients">
               <PrimaryButton style={{ width: '100%' }}>Open Ingredient Catalog →</PrimaryButton>
@@ -145,38 +133,26 @@ export default function AdminDashboardPage() {
 
         {/* Regional Market Prices */}
         <Card>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 14 }}>
-            <span style={{ fontSize: 36 }}>💰</span>
-            <div>
-              <h3 style={{ margin: 0 }}>Regional Market Price Master</h3>
-              <span className="badge badge-vet_expert" style={{ marginTop: 4 }}>State & District Pricing</span>
-            </div>
+          <div style={{ marginBottom: 14 }}>
+            <h3 style={{ margin: '0 0 6px' }}>Regional Market Price Master</h3>
+            <span className="badge badge-vet_expert">State & District Pricing</span>
           </div>
-          <p className="muted" style={{ fontSize: 13, lineHeight: 1.5 }}>
-            Configure default market prices per kg across Indian states and districts used by the Least-Cost Linear Programming feed optimizer.
-          </p>
           <div style={{ marginTop: 18 }}>
-            <Link to="/admin/ingredients/1/prices">
-              <SecondaryButton style={{ width: '100%' }}>Configure Market Prices →</SecondaryButton>
+            <Link to="/admin/prices">
+              <PrimaryButton style={{ width: '100%' }}>Configure Market Prices →</PrimaryButton>
             </Link>
           </div>
         </Card>
 
-        {/* Feed Plan Optimizer Tool */}
+        {/* Database Languages & Translations */}
         <Card>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 14 }}>
-            <span style={{ fontSize: 36 }}>🧮</span>
-            <div>
-              <h3 style={{ margin: 0 }}>Feed Ration Optimizer</h3>
-              <span className="badge badge-cost" style={{ marginTop: 4 }}>Solver Engine</span>
-            </div>
+          <div style={{ marginBottom: 14 }}>
+            <h3 style={{ margin: '0 0 6px' }}>Languages & Translations</h3>
+            <span className="badge badge-admin">Scalable DB Columns</span>
           </div>
-          <p className="muted" style={{ fontSize: 13, lineHeight: 1.5 }}>
-            Launch the interactive livestock diet formulation wizard to verify ICAR 2024 nutrient targets, Linear Programming solutions, and ration calculations.
-          </p>
           <div style={{ marginTop: 18 }}>
-            <Link to="/feed-plan">
-              <SecondaryButton style={{ width: '100%' }}>Launch Feed Wizard →</SecondaryButton>
+            <Link to="/admin/translations">
+              <PrimaryButton style={{ width: '100%' }}>Manage Languages & DB Translations →</PrimaryButton>
             </Link>
           </div>
         </Card>

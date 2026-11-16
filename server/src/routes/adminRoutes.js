@@ -13,6 +13,9 @@ router.use(authMiddleware, requireRole('ADMIN'));
  *   get:
  *     summary: List all users, paginated (UC-26, ADMIN only)
  *     tags: [Admin]
+ *   post:
+ *     summary: Create a new user (ADMIN only)
+ *     tags: [Admin]
  * /api/admin/users/{mobile}/role:
  *   patch:
  *     summary: Change a user's role (BR-06, ADMIN only)
@@ -27,6 +30,9 @@ router.use(authMiddleware, requireRole('ADMIN'));
  *     tags: [Admin]
  */
 router.get('/users', asyncHandler(async (req, res) => res.json(await UserService.list(req.query))));
+router.post('/users', asyncHandler(async (req, res) => {
+  res.status(201).json(await UserService.createUser(req.body));
+}));
 router.patch('/users/:mobile/role', asyncHandler(async (req, res) => {
   res.json(await UserService.changeRole(req.params.mobile, req.body.role));
 }));
@@ -35,6 +41,9 @@ router.patch('/users/:mobile/deactivate', asyncHandler(async (req, res) => {
 }));
 router.patch('/users/:mobile/reactivate', asyncHandler(async (req, res) => {
   res.json(await UserService.setActive(req.params.mobile, true));
+}));
+router.delete('/users/:mobile', asyncHandler(async (req, res) => {
+  res.json(await UserService.deleteUser(req.params.mobile));
 }));
 
 module.exports = router;

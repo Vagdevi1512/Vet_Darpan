@@ -26,13 +26,16 @@ export function SelectDropdown({ label, error, hint, options, value, onChange, p
   const selected = options.find((o) => String(o.value) === String(value));
 
   if (!searchable) {
+    const hasEmptyOption = options.some((o) => o.value === '');
     return (
       <div className={`field ${error ? 'has-error' : ''} ${className}`}>
         {label && <label htmlFor={id}>{label}</label>}
         <select id={id} value={value ?? ''} onChange={(e) => onChange(e.target.value)} aria-invalid={!!error}>
-          <option value="" disabled>
-            {placeholder}
-          </option>
+          {!hasEmptyOption && (
+            <option value="" disabled>
+              {placeholder}
+            </option>
+          )}
           {options.map((o) => (
             <option key={o.value} value={o.value}>
               {o.label}

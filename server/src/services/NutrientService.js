@@ -3,7 +3,6 @@ const RequirementRepository = require('../repositories/RequirementRepository');
 const { yieldEstimate } = require('../config/nutritionSettings');
 
 const STAGES = ['EARLY', 'MID', 'LATE', 'DRY'];
-const LEVELS = ['LOW', 'MEDIUM', 'HIGH'];
 const FIELDS = ['dm_kg', 'tdn_kg', 'me_mcal', 'cp_g', 'mp_g', 'rdp_g', 'rup_g'];
 
 // Linear interpolation between adjacent ICAR table rows. Returns null outside the table range.
@@ -48,22 +47,19 @@ function yieldComparison(bw, maintDm, dmPerLitre, actual) {
     difference_l: difference,
     status: difference > 0 ? 'BELOW_OPTIMAL' : 'AT_OR_ABOVE_OPTIMAL',
     validated_by_vets: false,
-    basis: `Estimated for this animal's body weight and milk fat: (${yieldEstimate.dmi_capacity_pct_of_body_weight}% of body weight as dry-matter intake capacity, minus the ICAR maintenance dry matter) divided by the ICAR dry matter needed per litre of milk. The ${yieldEstimate.dmi_capacity_pct_of_body_weight}% intake capacity is a standard approximation, not a value from the ICAR table. Informational only: the nutrient requirements and feed plan use the actual yield.`,
+    basis: `Estimated for this animal's body weight and milk fat: (${yieldEstimate.dmi_capacity_pct_of_body_weight}% of body weight as dry-matter intake capacity, minus standard maintenance dry matter) divided by dry matter needed per litre of milk. The ${yieldEstimate.dmi_capacity_pct_of_body_weight}% intake capacity is a standard nutritional approximation. Informational only: the nutrient requirements and feed plan use the actual yield.`,
   };
 }
 
 class NutrientService {
   async requirements(input) {
-    const { animal_type, breed_name, lactation_stage, ingestion_level } = input;
+    const { animal_type, breed_name, lactation_stage } = input;
     if (!['CATTLE', 'BUFFALO'].includes(animal_type)) {
       throw new ApiError(400, 'INVALID_ANIMAL_TYPE', 'Animal type must be CATTLE or BUFFALO.');
     }
     if (!breed_name || !String(breed_name).trim()) throw new ApiError(400, 'BREED_REQUIRED', 'Breed is required.');
     if (!STAGES.includes(lactation_stage)) {
       throw new ApiError(400, 'INVALID_LACTATION_STAGE', 'Stage of lactation must be EARLY, MID, LATE or DRY.');
-    }
-    if (!LEVELS.includes(ingestion_level)) {
-      throw new ApiError(400, 'INVALID_INGESTION_LEVEL', 'Level of ingestion must be LOW, MEDIUM or HIGH.');
     }
     const bw = Number(input.body_weight_kg);
     const y = Number(input.actual_milk_yield_l);
@@ -72,13 +68,12 @@ class NutrientService {
     if (!Number.isFinite(y) || y < 0) throw new ApiError(400, 'INVALID_INPUT', 'Actual milk yield must be zero or more litres per day.');
     if (y > 0 && !Number.isFinite(fat)) throw new ApiError(400, 'INVALID_INPUT', 'Milk fat percentage is required when milk yield is above zero.');
 
-    const [maintRows, milkRows, levels, ingestion] = await Promise.all([
+    const [maintRows, milkRows, levels] = await Promise.all([
       RequirementRepository.icarRows(animal_type, 'MAINTENANCE'),
       RequirementRepository.icarRows(animal_type, 'MILK'),
       RequirementRepository.milkLevels(animal_type),
-      RequirementRepository.ingestionLevel(ingestion_level),
     ]);
-    if (!maintRows.length || !milkRows.length || levels.length < 3 || !ingestion) {
+    if (!maintRows.length || !milkRows.length || levels.length < 3) {
       throw new ApiError(503, 'REFERENCE_DATA_MISSING', 'Requirement tables are not loaded. Run "npm run seed" on the server.');
     }
 
@@ -87,7 +82,7 @@ class NutrientService {
       throw new ApiError(
         422,
         'BODY_WEIGHT_OUT_OF_RANGE',
-        `Body weight must be between ${maintRows[0].key_value} and ${maintRows[maintRows.length - 1].key_value} kg for ${animal_type.toLowerCase()} (ICAR 2024 table range).`
+        `Body weight must be between ${maintRows[0].key_value} and ${maintRows[maintRows.length - 1].key_value} kg for ${animal_type.toLowerCase()} (supplied table range).`
       );
     }
     let milk = Object.fromEntries(FIELDS.map((f) => [f, 0]));
@@ -98,22 +93,20 @@ class NutrientService {
         throw new ApiError(
           422,
           'MILK_FAT_OUT_OF_RANGE',
-          `Milk fat must be between ${milkRows[0].key_value}% and ${milkRows[milkRows.length - 1].key_value}% for ${animal_type.toLowerCase()} (ICAR 2024 table range).`
+          `Milk fat must be between ${milkRows[0].key_value}% and ${milkRows[milkRows.length - 1].key_value}% for ${animal_type.toLowerCase()} (supplied table range).`
         );
       }
     }
 
     if (y > 0) comparison = yieldComparison(bw, maint.dm_kg, milk.dm_kg, y);
-    const factor = ingestion.requirement_factor;
     const total = {};
-    FIELDS.forEach((f) => { total[f] = Math.max(0, (maint[f] + milk[f] * y) * factor); });
+    FIELDS.forEach((f) => { total[f] = Math.max(0, maint[f] + milk[f] * y); });
 
     const level = pickLevel(levels, y);
     return {
       animal_type,
       breed_name: String(breed_name).trim(),
       lactation_stage,
-      ingestion_level,
       milk_yield_level: level.level,
       actual_milk_yield_l: y,
       milk_fat_pct: Number.isFinite(fat) ? fat : 0,
@@ -125,19 +118,15 @@ class NutrientService {
       daily_mp_g: total.mp_g,
       daily_rdp_g: total.rdp_g,
       daily_rup_g: total.rup_g,
-      // The supplied ICAR 2024 document has no calcium or phosphorus requirement columns.
+      // The supplied document has no calcium or phosphorus requirement columns.
       daily_calcium_g: null,
       daily_phosphorus_g: null,
       concentrate_range_pct: [level.concentrate_min_pct, level.concentrate_max_pct],
       yield_comparison: comparison,
-      ingestion_factor: factor,
-      source: 'ICAR 2024 tables supplied by vet experts',
+      source: 'Supplied tables by veterinary experts',
       notes: [
-        'Calcium and phosphorus requirements are not part of the supplied ICAR 2024 table, so they are not enforced. The plan reports how much Ca and P the ration supplies.',
+        'Calcium and phosphorus requirements are not part of the supplied requirement table, so they are not enforced. The plan reports how much Ca and P the ration supplies.',
         'Stage of lactation is recorded with the plan. The supplied table has no stage-specific multipliers, so none are applied.',
-        factor === 1
-          ? 'Level of ingestion is recorded. No vet-supplied adjustment factor exists yet, so requirements are not scaled.'
-          : `Requirements were scaled by the ${ingestion_level} ingestion factor ${factor}.`,
       ],
     };
   }

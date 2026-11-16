@@ -15,8 +15,16 @@ const { loginRateLimiter } = require('../middleware/rateLimit');
 router.post(
   '/register',
   asyncHandler(async (req, res) => {
-    const result = await AuthService.register(req.body);
-    res.status(201).json({ message: 'Registered. Please verify the OTP sent to your mobile.', ...result });
+    const user = await AuthService.register(req.body);
+    const { accessToken, refreshToken } = await TokenService.issueTokens(user);
+    TokenService.setRefreshCookie(res, refreshToken);
+    res.status(201).json({
+      message: 'Account created successfully.',
+      access_token: accessToken,
+      role: user.role,
+      name: user.name,
+      mobile_number: user.mobile_number,
+    });
   })
 );
 

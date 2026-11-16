@@ -5,9 +5,9 @@ const FeedIngredient = require('./FeedIngredient');
 const IngredientRegionalPrice = require('./IngredientRegionalPrice');
 const IcarRequirement = require('./IcarRequirement');
 const MilkYieldLevel = require('./MilkYieldLevel');
-const IngestionLevel = require('./IngestionLevel');
 const FeedPlan = require('./FeedPlan');
 const FeedPlanItem = require('./FeedPlanItem');
+const Translation = require('./Translation');
 
 FeedIngredient.hasMany(IngredientRegionalPrice, { foreignKey: 'ingredient_id' });
 IngredientRegionalPrice.belongsTo(FeedIngredient, { foreignKey: 'ingredient_id' });
@@ -29,7 +29,7 @@ module.exports = {
   IngredientRegionalPrice,
   IcarRequirement,
   MilkYieldLevel,
-  IngestionLevel,
   FeedPlan,
   FeedPlanItem,
+  Translation,
 };

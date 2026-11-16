@@ -1,4 +1,4 @@
-export function EmptyState({ icon = '🌾', title, description, action }) {
+export function EmptyState({ icon = '', title, description, action }) {
   return (
     <div className="empty-state">
       <div className="empty-state-icon" aria-hidden="true">

@@ -15,6 +15,9 @@ class FeedPlanService {
       requirements,
       prices: payload.prices || {},
       available_stock: payload.available_stock || [],
+      current_feeding: payload.current_feeding || [],
+      available_ingredients: payload.available_ingredients || [],
+      excluded_ingredients: payload.excluded_ingredients || [],
       state: user && user.state,
       district: user && user.district,
       feeds_per_day: payload.feeds_per_day,
@@ -41,7 +44,6 @@ class FeedPlanService {
         actual_milk_yield_l: r.actual_milk_yield_l,
         milk_yield_level: r.milk_yield_level,
         milk_fat_pct: r.milk_fat_pct,
-        ingestion_level: r.ingestion_level,
         daily_dm_kg: r.daily_dm_kg,
         daily_tdn_kg: r.daily_tdn_kg,
         daily_me_mcal: r.daily_me_mcal,
@@ -86,7 +88,7 @@ class FeedPlanService {
   async get(id, user) {
     const plan = await FeedPlanRepository.findById(id);
     if (!plan) throw new ApiError(404, 'PLAN_NOT_FOUND', 'Feed plan not found.');
-    if (plan.user_mobile && user?.mobile_number && plan.user_mobile !== user.mobile_number && user.role !== 'ADMIN') {
+    if (plan.user_mobile && user?.mobile_number && plan.user_mobile !== user.mobile_number && user.role !== 'ADMIN' && user.role !== 'VET_EXPERT') {
       throw new ApiError(403, 'FORBIDDEN', 'Access denied.');
     }
     return plan;
@@ -105,9 +107,13 @@ class FeedPlanService {
     return {
       plans: rows.map((x) => ({
         id: x.id,
+        user_mobile: x.user_mobile,
         plan_name: x.plan_name,
         animal_type: x.animal_type,
         breed_name: x.breed_name,
+        body_weight_kg: x.body_weight_kg,
+        actual_milk_yield_l: x.actual_milk_yield_l,
+        milk_fat_pct: x.milk_fat_pct,
         milk_yield_level: x.milk_yield_level,
         optimizer_type: x.optimizer_type,
         plan_duration_days: x.plan_duration_days,

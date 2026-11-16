@@ -1,6 +1,7 @@
 import client from './axiosClient';
 
 export const authApi = {
+  register: (payload) => client.post('/auth/register', payload),
   login: (payload) => client.post('/auth/login', payload),
   logout: () => client.post('/auth/logout'),
   refresh: () => client.post('/auth/refresh'),
@@ -13,9 +14,11 @@ export const usersApi = {
   me: () => client.get('/users/me'),
   updateMe: (payload) => client.put('/users/me', payload),
   list: (params) => client.get('/admin/users', { params }),
+  create: (payload) => client.post('/admin/users', payload),
   setRole: (mobile, role) => client.patch(`/admin/users/${mobile}/role`, { role }),
   deactivate: (mobile) => client.patch(`/admin/users/${mobile}/deactivate`),
   reactivate: (mobile) => client.patch(`/admin/users/${mobile}/reactivate`),
+  delete: (mobile) => client.delete(`/admin/users/${mobile}`),
 };
 
 export const breedsApi = {
@@ -39,4 +42,18 @@ export const ingredientsApi = {
 
 export const feedPlansApi = {
   optimize: (payload) => client.post('/feed-plans/optimize', payload),
+  save: (payload) => client.post('/feed-plans', payload),
+  list: (params) => client.get('/feed-plans', { params }),
+  get: (id) => client.get(`/feed-plans/${id}`),
+  remove: (id) => client.delete(`/feed-plans/${id}`),
+};
+
+export const translationsApi = {
+  getAll: (params) => client.get('/translations', { params }),
+  getByLang: (lang) => client.get('/translations', { params: { lang } }),
+  getLanguages: () => client.get('/translations/languages'),
+  addLanguage: (payload) => client.post('/translations/languages', payload),
+  updateKey: (key, payload) => client.put(`/translations/${encodeURIComponent(key)}`, payload),
+  createKey: (payload) => client.post('/translations', payload),
+  getAdminTable: () => client.get('/translations/admin/table'),
 };

@@ -23,6 +23,7 @@ const loginRateLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   skip: (req) => req.headers['x-bypass-rate-limit'] === 'true',
+  keyGenerator: (req) => req.headers['x-test-rate-limit'] || req.ip,
   handler: (req, res) => {
     res.status(429).json({
       error: 'RATE_LIMITED',

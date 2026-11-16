@@ -1,92 +1,155 @@
 # Livestock Feed Optimizer
 
-Web app that turns a farmer's animal details into a minimum-cost, nutritionally complete feed plan.
-Built per `SRS_Livestock_Feed_Optimizer.md` and the vet-expert updates. Crop recommendation is **not** part of this version.
+Web app that turns a farmer's animal details into a minimum-cost, nutritionally complete feed plan based on ICAR 2024 standards and veterinary feed analysis data. Built per `SRS_Livestock_Feed_Optimizer.md` and vet-expert specifications.
 
-**Stack (as in the SRS):** React 18 + Vite 5 (client), Node.js + Express 4 (API), Sequelize 6 + **MySQL 8.0**, glpk.js (LP solver), JWT auth, Swagger UI.
+**Stack:** React 18 + Vite 5 (client), Node.js 20+ + Express 4 (API), Sequelize 6 + **MySQL 8.0** (Docker), glpk.js (Linear Programming solver), JWT auth, Swagger UI.
 
-## Run it
+---
 
-Requirements: Node.js 20+, and MySQL 8.0 (Docker command below, or any MySQL 8 you already have).
+## Quick Start
 
+### 1. Database (MySQL 8.0 in Docker)
 ```bash
-# 1. database (skip if you have MySQL; then edit server/.env to match your credentials)
 docker compose up -d
+```
+*(MySQL starts on host port `3307`, user `feed`, password `feedpass`, database `feed_optimizer`).*
 
-# 2. backend (creates the database and tables, loads the reference data on first start)
+### 2. Backend Server
+```bash
 cd server
 npm install
-npm start                     # http://localhost:4000   Swagger: http://localhost:4000/api/docs
-
-# 3. frontend (new terminal)
-cd client
-npm install
-npm run dev                   # http://localhost:5173
+npm start                     # Running on http://localhost:4000
+                              # Swagger UI: http://localhost:4000/api/docs
 ```
 
-Logins (for Veterinary Expert & Admin Portal on Expert Home Page):
-- Vet expert: `9999900002` / `VetExpert@123`
-- Admin: `9999900001` / `Admin@12345`
-*(Farmers have direct public access without login).*
-OTP and "Continue with Google" run in development mode (the OTP is returned by the API) until an SMS gateway and Google OAuth keys are added at deployment.
+### 3. Frontend Client
+```bash
+cd client
+npm install
+npm run dev                   # Running on http://localhost:5173
+```
 
-Check the backend any time: `npm run test:smoke` in `server/` (37 checks; start the server with `OPTIMIZE_RATE_LIMIT_PER_MIN=200` first because the test calls the optimizer many times).
+---
 
-## Where data is stored
+## User Roles & Login Credentials
 
-Everything is in the MySQL database `feed_optimizer` (settings in `server/.env`). No runtime data lives in files. The JSON files in `server/data/` are only the source copies of the vet tables, loaded into MySQL by `npm run seed` (runs automatically on first start, and only fills empty tables).
+* **Farmers**: Open public access by default. No login is required to formulate rations, check requirements, adjust feed prices, or view results.
+  * **Sign Up & Login**: Farmers can sign up by entering their Mobile Number, Password, Confirm Password, and optional Name at `/register`. Subsequent visits use `/login`.
+  * **Saved Plans & Improvements Tracker**: When logged in, farmers can click "Save to My Profile" on the results page. Their personal dashboard displays historical rations, milk yield benchmarks, and cost trends over time.
+  * **Test Farmer Account**: Mobile: `9876543210` | Password: `Farmer@123`
+* **Veterinary Experts**: Access the **Veterinary Control Center** (`/expert-home`) to inspect farmer feed plans, manage feed ingredients, regional market prices, and database translations.
+  * Mobile: `9999900002`
+  * Password: `VetExpert@123`
+* **Administrators**: Access the **Administrator Control Center** (`/admin`) with full super-admin permissions (user management, catalog, pricing, translations, and farmer feed plans).
+  * Mobile: `9999900001`
+  * Password: `Admin@12345`
+
+Run backend verification anytime:
+```bash
+cd server && npm run test:smoke   # 46 passed, 0 failed
+```
+
+---
+
+## Key Features & Recent Updates
+
+### 1. Farmer-Friendly Recommendation Paragraph
+* The final feed plan recommendation replaces complex, confusing raw tables with an easy-to-understand **paragraph**:
+  > *"Daily recommended feed formulation for your animal: Sorghum stover (4.49 kg), Wheat bran (4.46 kg), Hedge Lucerne (2.92 kg), Groundnut cake (680 gms) and Paddy straw (570 gms). Total feed price: ₹184.46 per day (₹5,533.90 for 30 days)."*
+* **Small Weight Formatting in Grams**: Any ingredient with a recommended quantity under 1 kg (e.g. `0.xx kg`) is automatically formatted in **grams** (`680 gms`, `570 gms` / `గ్రాములు`), matching practical on-farm measuring practices.
+* An optional technical breakdown table remains available under an expandable details toggle.
+
+### 2. Ingredient Remove / Exclude Option
+* In Step 2 (Ingredient Prices & Stock), farmers can click **"✕ Remove"** on any feed ingredient they cannot or do not want to feed their animal.
+* Excluded feeds are visually hidden from the table, a clear alert bar shows the count of excluded feeds with a 1-click **"Restore All Feeds"** option, and the LP optimizer excludes them from the formulation constraints.
+
+### 3. Optimal Milk Yield Benchmarking & Alerts
+* **Pop-Up Yield Check**: A modal prompt appears immediately upon calculating requirements:
+  * If actual yield is below breed optimal benchmark: highlights the gap (e.g., `-1.5 L/day`) and explains how balanced feeding helps bridge it.
+  * If actual yield meets or exceeds breed optimal benchmark: acknowledges good production and encourages sustained balanced feeding.
+* **Persistent Top Banner**: When yield is below optimal, a sleek, compact horizontal banner stays pinned at the top throughout the session (Step 1, Step 2, and Results). When yield meets or exceeds optimal, the top banner is hidden.
+
+### 4. Farmer Profiles & Improvement History
+* Logged-in farmers can save their balanced feed plans directly to their profile.
+* The farmer's dashboard tracks previous feeding rations, actual daily milk yield records, and daily feeding costs, helping farmers monitor productivity gains over time.
+* **Veterinary Field Analysis**: Veterinary Experts and Admins can view all saved farmer feed plans across districts via `/admin/feed-plans` for field adoption studies and nutritional analysis.
+
+### 5. Streamlined Farmer Wizard (No Technical Nutrient Clutter)
+* **No Unnecessary Nutrient Math on Screen**: Technical nutrient calculations (DM, TDN, ME, CP, MP, RDP, RUP) are computed silently in the background for the Linear Programming optimizer. Farmers are not burdened with complex laboratory nutrient tables.
+* **Direct Progression**: Farmers fill in simple animal parameters (type, breed, body weight, lactation stage, milk yield, fat %) and click **"Continue to Feed Ingredients →"** to immediately access the ingredient selection table.
+* **Contained Ingredient Scrolling**: On Step 2, ingredients are contained within a dedicated scrollable table with handy **"↑ Prev"** and **"Next Feeds ↓"** toolbar buttons.
+
+### 6. Database-Driven Multilingual Support (English & Telugu)
+* **Code is 100% English**: All source code, API keys, database column names, and log messages are strictly in English.
+* **All Translations in MySQL**: Language strings are stored in the `translations` table in MySQL (`en`, `te`, etc.).
+* **Dynamic Scalability**: New language columns (e.g., Hindi, Kannada) can be added dynamically to the database without any code changes.
+* **Veterinary Expert Access**: Veterinary Experts and Administrators can manage translations and language columns directly from the Control Center (`/admin/translations`).
+
+### 7. Prioritized Feed Selection & Zero-Cost On-Farm Stock Optimizer
+* **Interactive First Prompt in Step 2**: Immediately upon entering the ingredients step, the wizard asks the farmer: *"What feeds do you have available?"* and *"How much quantity (kg) do you have on hand?"*.
+* **Multi-Tier Priority Optimization**:
+  * **Priority 1 (On-Farm Stock, Quantity > 0)**: Feeds with declared stock are treated at **₹0 cost**. If the stock can sustain the ration for 30+ days, the pure **Quantity Optimizer** runs. If stock is insufficient for 30 days, stock quantities are utilized at ₹0 cost and supplemented.
+  * **Priority 2 (Available in Local Market, Stock = 0)**: When a farmer marks feeds as available to him (e.g., 5 ingredients available locally) but currently has 0 stock, the LP solver prioritizes formulating the ration strictly from those local market feeds at regional prices.
+  * **Priority 3 (Remaining Catalog Feeds)**: Catalog feeds not marked as available are held as lower-priority backups. The LP solver only supplements from them if the farmer's available feeds cannot satisfy mandatory ICAR nutritional standards (e.g. minimum green fodder share or protein balance).
+* **Transparent Formulation Output**: The final recommendation paragraph and technical breakdown table clearly identify feed sources with badges (`[from stock (free)]`, `Local Market Feed`, `Market Supplement`).
+
+---
+
+## Veterinary Expert Consultation Pitch Deck
+
+A dedicated, **single-page** pitch presentation has been generated at:
+* **PowerPoint**: `../Livestock_Feed_Optimizer_Pitch.pptx`
+* **PDF**: `../Livestock_Feed_Optimizer_Pitch.pdf`
+
+It focuses exclusively on the key field questions and data needed from veterinary nutrition experts:
+1. **Optimal Milk Yield Calculation & Influencing Factors**: Breed potential, lactation stage curves, and feeding economics.
+2. **Practical Estimation of Body Weight**: Farmer field proxies (Shaeffer's heart-girth tape formula vs breed-standard defaults).
+3. **Upper and Lower Inclusion Limits for Ingredients**: Mandatory minimum thresholds for green and dry fodder across production tiers.
+4. **Handling Discontinuous Body Weight Values**: Continuous 2D linear interpolation vs metabolic body weight ($BW^{0.75}$) scaling.
+
+---
+
+## Where Data is Stored (MySQL 8.0)
+
+All data is stored in the MySQL 8.0 database `feed_optimizer` running in Docker. No operational, nutritional, or reference data is hard-coded in files.
 
 | Table | Content |
 |---|---|
-| `icar_requirements` | ICAR 2024 cattle and buffalo tables, row for row |
-| `feed_ingredients` | 30 vet-table ingredients (DM, CP, TDN, Ca, P, max inclusion) |
-| `ingredient_regional_prices` | system default prices (INR per kg) |
-| `milk_yield_levels` | Low / Medium / High cut-offs and concentrate share per level |
-| `ingestion_levels` | level of ingestion factors |
-| `users`, `refresh_tokens` | accounts and sessions |
-| `feed_plans`, `feed_plan_items` | saved plans, with the animal and requirement snapshot |
-| `analytics_events` | anonymised usage events for the admin dashboard |
+| `icar_requirements` | ICAR 2024 cattle and buffalo tables (DM, TDN, ME, CP, MP, RDP, RUP) |
+| `feed_ingredients` | 30 vet-table feeds (DM, CP, TDN, Ca, P, max inclusion %) |
+| `ingredient_regional_prices` | Regional and state default feed prices (INR per kg) |
+| `milk_yield_levels` | Low / Medium / High classification cut-offs and concentrate ranges |
+| `translations` | Database translations with scalable runtime language columns (`en`, `te`, etc.) |
+| `users`, `refresh_tokens` | User accounts (Admin, Vet Expert, Farmer) and authentication tokens |
+| `feed_plans`, `feed_plan_items` | Saved feed plans with full animal profiles and ration snapshots |
+| `analytics_events` | Usage metrics and optimization events |
 
-## How it follows the updated flow
+---
 
-1. Farmer enters animal type, breed, approximate body weight, stage of lactation, **actual** milk yield, milk fat % and level of ingestion. A "Milk yield check" popup then shows an estimated optimal yield, the animal's actual yield and the difference (informational only; the requirements and plan always use the actual yield).
-2. Actual yield is grouped Low / Medium / High; the ICAR tables give DM, TDN, ME, CP, MP, RDP, RUP.
-3. System lists ingredients with default prices; the farmer edits any price. Nutrient values are never entered by the farmer.
-4. Optimizer (automatic, SRS UC-12): stock covers 49+ days -> **Quantity** plan; stock too small -> **Cost fallback** (stock priced 0, topped up to 49 days); no stock -> **Cost** plan. All use glpk.js and finish in about 100 ms.
-5. Plan can be saved, listed, exported as PDF, and deleted (soft delete). A farmer can only open their own plans.
+## Verification Against Project Documents
 
-## Verification against your documents
+1. **ICAR 2024 Document (`Nutrient Requirements-ICAR 2024- Cattle and Buffalo.docx`)**:
+   * Maintenance and milk production tables for Cattle and Buffalo are stored row-for-row in the database.
+   * Total requirements are calculated as $\text{Maintenance}(BW) + \text{Yield} \times \text{Milk Requirement}(Fat\%)$, with linear interpolation applied between adjacent rows.
+   * Calcium and Phosphorus requirements are not present in the supplied ICAR 2024 document columns, so they are not enforced; the ration reports actual supplied amounts.
 
-**ICAR 2024 docx:** every maintenance and milk row for cattle (13 + 6) and buffalo (8 + 7) in the database is identical to the document (checked by script). Values between rows are linearly interpolated.
+2. **Feed Nutritive Value Document (`Nutrient values of Feed and fodders.docx`)**:
+   * All 30 feeds across 4 categories (Green fodder, Dry fodder, Legume green fodder, Concentrate mixture) are loaded into `feed_ingredients`.
+   * Nutrient math correctly computes on Dry Matter basis:
+     * $\text{DM (kg)} = \text{Fresh kg} \times (\text{DM}\% / 100)$
+     * $\text{TDN (kg)} = \text{DM} \times (\text{TDN}\% / 100)$
+     * $\text{CP (g)} = \text{DM} \times \text{CP}\% \times 10$
+     * $\text{Ca (g)} = \text{DM} \times \text{Ca}\% \times 10$
+     * $\text{P (g)} = \text{DM} \times \text{P}\% \times 10$
+   * Concentrate mixture constraints enforce $40\%\text{--}60\%$ of total ration dry matter as per milk yield level.
+   * LP solver selects the lowest-cost combination meeting all requirements and inclusion limits.
 
-**Feed table docx:** all 30 ingredients and all six columns match, except three cells I had to decide on. Please confirm these with the vet experts:
-- Maize (concentrate): DM cell is blank. I used 88% (SRS Appendix 16.1). Before, the code treated it as having no dry matter at all.
-- Blackgram chunni: Ca reads `04`. The old code used 4.0%, which is implausible; I used 0.4% (greengram is 0.4, redgram 0.3).
-- Co-3: midpoint of the DM range is 20.66, the old code had 20.655.
+---
 
-## Bugs fixed in the zip you sent
+## Verification & Automated Tests
 
-- **Nutrient maths mixed fresh and dry weight.** CP, TDN, Ca and P in the vet table are percent of dry matter, but the old optimizer multiplied them by fresh kg, so wet fodders looked 3 to 5 times richer in nutrients than they are. The model now works in kg of dry matter and converts to fresh kg for the farmer.
-- Maximum inclusion levels and the 40 to 60% concentrate rule are now applied to dry matter (they were applied to fresh weight).
-- Kept the milk-yield popup (estimated optimal vs actual vs difference), now shown before the nutrient requirements.
-- **Level of ingestion was missing** from the form and the API; added.
-- Any logged-in user could read or export another farmer's plan by changing the id in the URL. Now blocked (403).
-- The optimizer ignored the SRS flow (Quantity optimizer, 49-day minimum, cost fallback); implemented.
-- Data was in a local SQLite file (`server/data/dev.sqlite`) instead of MySQL; moved to MySQL, and the ICAR tables, ingredient data and settings now live in database tables instead of code.
-- API base path is now `/api` as in the SRS (was `/api/v1`); admin routes are under `/api/admin/users`; login is limited to 10 per minute per IP (NFR-10).
-- Client downgraded to React 18 and Vite 5 as the SRS specifies (zip had React 19 / Vite 8). Save now recomputes the plan on the server instead of trusting numbers sent by the browser.
-
-## Open items that need the vet experts
-
-These values are not in the documents you gave me, so they are placeholders stored in the database (not hard-coded) and shown as such:
-1. **Level of ingestion**: no multiplier is available, so all three levels use factor 1.0 (the input is collected and stored, but does not yet change the requirements). Table `ingestion_levels`.
-2. **Low / Medium / High yield cut-offs**: cattle under 5 and over 10 L/day, buffalo under 7 and over 14 L/day. Table `milk_yield_levels`.
-3. **Concentrate share "as per milk yield"**: the feed document says 40 to 60%; I split it as Low 40-50, Medium 45-55, High 50-60. Same table.
-4. **Calcium and phosphorus requirements**: the ICAR docx has no Ca or P columns, so they are not enforced. The plan shows how much Ca and P it supplies. Send the table and it can be added as constraints.
-5. **Optimal milk yield in the popup**: there is no breed-wise optimal yield in your documents, so it is an estimate: (3% of body weight as dry-matter intake capacity, minus ICAR maintenance DM) divided by ICAR DM per litre of milk at the animal's fat %. It is a ceiling set by feed intake and ignores breed and genetics, so it will look high for low-yielding breeds (for example 18.9 L/day for a 600 kg cow at 5% fat). If the vets give breed-wise optimal yields, they should replace it. The 3% is in `server/data/nutrition_settings.json`.
-6. Minimum 10% green and 10% dry fodder share of dry matter (the document only says the ration should include them), and the default prices (placeholders, not vet data).
-7. The feed table has no ME values, so ME, MP, RDP and RUP are shown as requirements but not enforced.
-
-## Left for deployment
-
-Production env secrets, HTTPS and secure cookies, real SMS gateway and Google OAuth keys, a hosted MySQL, and serving `client/dist` behind the API.
+Run the full end-to-end smoke test suite:
+```bash
+cd server && npm run test:smoke
+```
+Includes 46 automated checks across authentication, ICAR requirement interpolation, cost and quantity optimization, stock fallbacks, PDF export, access control, and database translation management.

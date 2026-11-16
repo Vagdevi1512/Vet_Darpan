@@ -55,12 +55,6 @@ export function getErrorCode(err) {
   return err?.response?.data?.error;
 }
 
-export const INGESTION_LEVELS = [
-  { value: 'LOW', label: 'Low' },
-  { value: 'MEDIUM', label: 'Medium' },
-  { value: 'HIGH', label: 'High' },
-];
-
 export const CATEGORY_LABELS = {
   GREEN_FODDER: 'Green fodder',
   DRY_FODDER: 'Dry fodder',

@@ -18,7 +18,6 @@ module.exports = sequelize.define(
     actual_milk_yield_l: { type: DataTypes.DOUBLE, allowNull: false },
     milk_yield_level: { type: DataTypes.ENUM('LOW', 'MEDIUM', 'HIGH'), allowNull: false },
     milk_fat_pct: { type: DataTypes.DOUBLE, allowNull: false },
-    ingestion_level: { type: DataTypes.ENUM('LOW', 'MEDIUM', 'HIGH'), allowNull: false },
 
     // Requirement snapshot (ICAR 2024, per day)
     daily_dm_kg: { type: DataTypes.DOUBLE, allowNull: false },

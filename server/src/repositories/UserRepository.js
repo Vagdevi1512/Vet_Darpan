@@ -21,6 +21,10 @@ class UserRepository {
     return User.update(data, { where: { mobile_number: mobile } });
   }
 
+  delete(mobile) {
+    return User.destroy({ where: { mobile_number: mobile } });
+  }
+
   async list({ role, active, offset = 0, limit = 20 } = {}) {
     const where = {};
     if (role) where.role = role;

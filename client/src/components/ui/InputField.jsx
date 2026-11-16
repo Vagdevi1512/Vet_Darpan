@@ -24,7 +24,7 @@ export function InputField({ label, error, hint, type = 'text', className = '', 
             aria-label={show ? 'Hide password' : 'Show password'}
             onClick={() => setShow((s) => !s)}
           >
-            {show ? '🙈' : '👁'}
+            {show ? 'Hide' : 'Show'}
           </button>
         )}
       </div>

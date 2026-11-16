@@ -1,4 +1,4 @@
-const { IcarRequirement, MilkYieldLevel, IngestionLevel } = require('../models');
+const { IcarRequirement, MilkYieldLevel } = require('../models');
 
 class RequirementRepository {
   async icarRows(animalType, rowType) {
@@ -12,11 +12,6 @@ class RequirementRepository {
   async milkLevels(animalType) {
     const rows = await MilkYieldLevel.findAll({ where: { animal_type: animalType }, order: [['min_l', 'ASC']] });
     return rows.map((r) => r.get({ plain: true }));
-  }
-
-  async ingestionLevel(level) {
-    const row = await IngestionLevel.findByPk(level);
-    return row ? row.get({ plain: true }) : null;
   }
 }
 

@@ -13,7 +13,7 @@ router.use(auth);
  *     summary: Compute daily nutrient requirements from the farmer's animal details (UC-06, UC-10)
  *     description: >
  *       Body: animal_type, breed_name, body_weight_kg, lactation_stage, actual_milk_yield_l,
- *       milk_fat_pct, ingestion_level. Uses the ICAR 2024 tables stored in the database.
+ *       milk_fat_pct. Uses the ICAR 2024 tables stored in the database.
  *       Milk yield is not predicted; it is categorised LOW / MEDIUM / HIGH.
  *     tags: [Nutrients]
  */

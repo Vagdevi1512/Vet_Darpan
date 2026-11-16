@@ -16,7 +16,7 @@ router.use(auth);
  *     summary: Generate an optimised feed plan with automatic optimizer selection (UC-12)
  *     description: >
  *       Body: { animal, prices?, available_stock?, feeds_per_day? }. The server computes the ICAR
- *       requirements from the animal, then runs QUANTITY (stock covers 49+ days), COST_FALLBACK
+ *       requirements from the animal, then runs QUANTITY (stock covers 30+ days), COST_FALLBACK
  *       (stock too small) or COST (no stock). Returns 422 INFEASIBLE or NO_PRICES, never 500.
  *     tags: [Feed Plans]
  */
@@ -42,7 +42,7 @@ router.post('/', asyncHandler(async (req, res) => {
 router.get('/', asyncHandler(async (req, res) => {
   res.json(await FeedPlanService.list({
     userMobile: req.user.mobile_number,
-    scopeAll: RANK[req.user.role] >= RANK.ADMIN,
+    scopeAll: RANK[req.user.role] >= RANK.VET_EXPERT,
     page: req.query.page,
     limit: req.query.limit,
   }));

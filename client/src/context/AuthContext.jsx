@@ -54,6 +54,17 @@ export function AuthProvider({ children }) {
     [applySession]
   );
 
+  const register = useCallback(
+    async (payload) => {
+      const { data } = await authApi.register(payload);
+      if (data.access_token) {
+        await applySession(data);
+      }
+      return data;
+    },
+    [applySession]
+  );
+
   const logout = useCallback(async () => {
     try {
       await authApi.logout();
@@ -76,7 +87,7 @@ export function AuthProvider({ children }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, setUser, loading, login, logout, hasRole, isExpert, reloadProfile: loadProfile }}
+      value={{ user, setUser, loading, login, register, logout, hasRole, isExpert, reloadProfile: loadProfile }}
     >
       {children}
     </AuthContext.Provider>

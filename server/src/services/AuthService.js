@@ -7,12 +7,30 @@ const ApiError = require('../utils/ApiError');
 const MOBILE_RE = /^\+?[1-9]\d{9,14}$/;
 
 class AuthService {
-  async register() {
-    throw new ApiError(
-      403,
-      'REGISTRATION_DISABLED',
-      'User self-registration is disabled. Users must be provisioned directly in the database.'
-    );
+  async register({ mobile_number, name, password, state, district }) {
+    if (!mobile_number || !password) {
+      throw new ApiError(400, 'INVALID_INPUT', 'Mobile number and password are required.');
+    }
+    const cleanMobile = String(mobile_number).trim().startsWith('+')
+      ? String(mobile_number).trim()
+      : `+91${String(mobile_number).trim()}`;
+    const existing = await UserRepository.findByMobile(cleanMobile);
+    if (existing) {
+      throw new ApiError(409, 'USER_EXISTS', 'An account with this mobile number already exists. Please log in.');
+    }
+    const passwordHash = await hashPassword(password);
+    const user = await UserRepository.create({
+      mobile_number: cleanMobile,
+      name: name?.trim() || 'Farmer',
+      role: 'FARMER',
+      password_hash: passwordHash,
+      state: state || 'Telangana',
+      district: district || 'Hyderabad',
+      mobile_verified: 1,
+      email_verified: 0,
+      active: 1,
+    });
+    return user;
   }
 
   async verifyRegistration() {

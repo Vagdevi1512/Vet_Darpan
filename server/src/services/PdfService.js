@@ -18,8 +18,7 @@ class PdfService {
     doc.fontSize(11)
       .text(`Type: ${p.animal_type}    Breed: ${p.breed_name}`)
       .text(`Body weight: ${p.body_weight_kg} kg    Stage of lactation: ${p.lactation_stage}`)
-      .text(`Actual milk yield: ${p.actual_milk_yield_l} L/day (${p.milk_yield_level})    Milk fat: ${p.milk_fat_pct}%`)
-      .text(`Level of ingestion: ${p.ingestion_level}`);
+      .text(`Actual milk yield: ${p.actual_milk_yield_l} L/day (${p.milk_yield_level})    Milk fat: ${p.milk_fat_pct}%`);
     doc.moveDown();
 
     doc.fontSize(14).text('Daily nutrient requirements (ICAR 2024)');
