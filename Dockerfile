@@ -6,10 +6,11 @@ COPY client/ .
 RUN npm run build
 
 FROM node:20-alpine
-RUN apk add --no-cache python3 make g++
 WORKDIR /app/server
 COPY server/package*.json ./
-RUN npm ci --omit=dev
+RUN apk add --no-cache --virtual .build-deps python3 make g++ \
+    && npm ci --omit=dev \
+    && apk del .build-deps
 COPY server/ .
 COPY --from=client /client/dist /app/client/dist
 ENV NODE_ENV=production PORT=4000
