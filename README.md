@@ -87,11 +87,31 @@ cd server && npm run test:smoke   # 46 passed, 0 failed
 
 ### 7. Prioritized Feed Selection & Zero-Cost On-Farm Stock Optimizer
 * **Interactive First Prompt in Step 2**: Immediately upon entering the ingredients step, the wizard asks the farmer: *"What feeds do you have available?"* and *"How much quantity (kg) do you have on hand?"*.
+* **Daily Feeding & Stock Intake**:
+  * **Daily Fed (kg/day)**: Farmers input what they currently give their animal daily.
+  * **Total Stock (kg)**: Farmers enter the total quantity available in their barn or farm.
+  * Both fields are directly editable inside the feeds table.
 * **Multi-Tier Priority Optimization**:
   * **Priority 1 (On-Farm Stock, Quantity > 0)**: Feeds with declared stock are treated at **₹0 cost**. If the stock can sustain the ration for 30+ days, the pure **Quantity Optimizer** runs. If stock is insufficient for 30 days, stock quantities are utilized at ₹0 cost and supplemented.
   * **Priority 2 (Available in Local Market, Stock = 0)**: When a farmer marks feeds as available to him (e.g., 5 ingredients available locally) but currently has 0 stock, the LP solver prioritizes formulating the ration strictly from those local market feeds at regional prices.
   * **Priority 3 (Remaining Catalog Feeds)**: Catalog feeds not marked as available are held as lower-priority backups. The LP solver only supplements from them if the farmer's available feeds cannot satisfy mandatory ICAR nutritional standards (e.g. minimum green fodder share or protein balance).
-* **Transparent Formulation Output**: The final recommendation paragraph and technical breakdown table clearly identify feed sources with badges (`[from stock (free)]`, `Local Market Feed`, `Market Supplement`).
+* **Transparent Formulation Output**: The final recommendation clearly identifies feed sources with badges (`[from stock (free)]`, `Local Market Feed`, `Market Supplement`).
+
+### 8. Live Nutrient Gap Analysis (Feed Plan Difference)
+* **Real-Time Nutrient Evaluation**: As the farmer enters daily feeding amounts (`kg/day`), the system computes the actual nutrients delivered on a dry-matter basis:
+  * **Dry Matter (DM, kg)**
+  * **Energy (TDN, kg)**
+  * **Crude Protein (CP, g)**
+* **Direct ICAR Benchmark Comparison**: Compares currently fed nutrients directly against the animal's ICAR 2024 requirements in a clean 4-column table:
+  * `Nutrient` | `Animal Needs (ICAR)` | `Current Daily Fed` | `Difference / Gap`
+  * Clearly highlights nutritional deficits (e.g., `-391.8 g (Deficit)` in red) and balanced amounts in green.
+* **Nutrient Gap Resolved on Results Page**:
+  * The Results page layout presents **Daily Barn Ration & Feeding Schedule** first, followed immediately by the **Nutrient Gap Resolved** comparison.
+  * Demonstrates how the optimizer bridged the farmer's initial daily feeding deficits to achieve 100% nutritional adequacy.
+
+### 9. Complete Bilingual Localization (English & Telugu) & Clean UI
+* **100% Telugu (తెలుగు) Coverage**: Every screen, button, input placeholder, table column, unit (`కిలోలు`, `గ్రాములు`), and nutritional guidance message has full Telugu translations stored in the MySQL database.
+* **Dynamic Translation of Server Notifications**: Server notifications (e.g., supplemented feeds from the local market) are dynamically translated into Telugu with translated ingredient names.
 
 ---
 
