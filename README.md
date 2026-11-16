@@ -146,26 +146,6 @@ All data is stored in the MySQL 8.0 database `feed_optimizer` running in Docker.
 
 ---
 
-## Verification Against Project Documents
-
-1. **ICAR 2024 Document (`Nutrient Requirements-ICAR 2024- Cattle and Buffalo.docx`)**:
-   * Maintenance and milk production tables for Cattle and Buffalo are stored row-for-row in the database.
-   * Total requirements are calculated as $\text{Maintenance}(BW) + \text{Yield} \times \text{Milk Requirement}(Fat\%)$, with linear interpolation applied between adjacent rows.
-   * Calcium and Phosphorus requirements are not present in the supplied ICAR 2024 document columns, so they are not enforced; the ration reports actual supplied amounts.
-
-2. **Feed Nutritive Value Document (`Nutrient values of Feed and fodders.docx`)**:
-   * All 30 feeds across 4 categories (Green fodder, Dry fodder, Legume green fodder, Concentrate mixture) are loaded into `feed_ingredients`.
-   * Nutrient math correctly computes on Dry Matter basis:
-     * $\text{DM (kg)} = \text{Fresh kg} \times (\text{DM}\% / 100)$
-     * $\text{TDN (kg)} = \text{DM} \times (\text{TDN}\% / 100)$
-     * $\text{CP (g)} = \text{DM} \times \text{CP}\% \times 10$
-     * $\text{Ca (g)} = \text{DM} \times \text{Ca}\% \times 10$
-     * $\text{P (g)} = \text{DM} \times \text{P}\% \times 10$
-   * Concentrate mixture constraints enforce $40\%\text{--}60\%$ of total ration dry matter as per milk yield level.
-   * LP solver selects the lowest-cost combination meeting all requirements and inclusion limits.
-
----
-
 ## Verification & Automated Tests
 
 Run the full end-to-end smoke test suite:
