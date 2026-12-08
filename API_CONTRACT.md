@@ -5,7 +5,7 @@ Profile: `GET/PUT /users/me`. Admin: `GET /admin/users`, `PATCH /admin/users/:mo
 
 ## POST `/nutrients/requirements`
 Body: `animal_type` (CATTLE|BUFFALO), `breed_name`, `body_weight_kg`, `lactation_stage` (EARLY|MID|LATE|DRY), `actual_milk_yield_l`, `milk_fat_pct`.
-Returns daily `daily_dm_kg, daily_tdn_kg, daily_me_mcal, daily_cp_g, daily_mp_g, daily_rdp_g, daily_rup_g`, `milk_yield_level`, `concentrate_range_pct`. `daily_calcium_g` and `daily_phosphorus_g` are null (not in the supplied ICAR table). No yield prediction is returned.
+Returns daily `daily_dm_kg, daily_tdn_kg, daily_me_mcal, daily_cp_g, daily_mp_g, daily_rdp_g, daily_rup_g`, `breed_group`, `milk_yield_level`, `concentrate_range_pct`, and `yield_comparison` (breed-wise vet-validated Low/Medium/High optimum yield check when `actual_milk_yield_l > 0`). `daily_calcium_g` and `daily_phosphorus_g` are null (not in the supplied ICAR table).
 
 ## GET `/breeds?animal_type=` , GET `/ingredients/catalog`
 Breed suggestions; active ingredients with nutrient values and the default price for the user's region.

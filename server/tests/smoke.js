@@ -45,15 +45,15 @@ const animal = {
   ok(Math.abs(r450.data.daily_dm_kg - 7.97) < 1e-9 && Math.abs(r450.data.daily_cp_g - 624) < 1e-9, 'maintenance at 450 kg matches table (DM 7.97, CP 624)');
   const r = await call('POST', '/api/nutrients/requirements', { token, body: animal });
   ok(Math.abs(r.data.daily_dm_kg - (7.97 + 0.373 * 12)) < 1e-9, 'DM = maintenance + 12 L x 0.373 (fat 4.0%)', JSON.stringify(r.data.daily_dm_kg));
-  ok(r.data.milk_yield_level === 'HIGH', '12 L/day cattle is categorised HIGH', r.data.milk_yield_level);
+  ok(r.data.milk_yield_level === 'MEDIUM', '12 L/day crossbred cattle is categorised MEDIUM (8.1-15 L/day)', r.data.milk_yield_level);
   const yc = r.data.yield_comparison;
-  ok(yc && yc.actual_yield_l === 12 && Math.abs(yc.difference_l - (yc.optimal_yield_l - 12)) < 0.11, 'yield popup data: optimal, actual and difference', JSON.stringify(yc));
+  ok(yc && yc.actual_yield_l === 12 && yc.validated_by_vets === true && Math.abs(yc.difference_l - (yc.optimal_yield_l - 12)) < 0.11, 'yield popup data: vet-validated optimal, actual and difference', JSON.stringify(yc));
   const bad = await call('POST', '/api/nutrients/requirements', { token, body: { ...animal, lactation_stage: undefined } });
   ok(bad.status === 400 && bad.data.error === 'INVALID_LACTATION_STAGE', 'lactation stage is required');
   const oor = await call('POST', '/api/nutrients/requirements', { token, body: { ...animal, body_weight_kg: 900 } });
   ok(oor.status === 422, 'body weight outside ICAR table returns 422');
-  const buf = await call('POST', '/api/nutrients/requirements', { token, body: { ...animal, animal_type: 'BUFFALO', breed_name: 'Murrah', body_weight_kg: 500, actual_milk_yield_l: 8, milk_fat_pct: 7 } });
-  ok(buf.status === 200 && Math.abs(buf.data.daily_dm_kg - (8.39 + 0.529 * 8)) < 1e-9 && buf.data.milk_yield_level === 'MEDIUM', 'buffalo uses buffalo table');
+  const buf = await call('POST', '/api/nutrients/requirements', { token, body: { ...animal, animal_type: 'BUFFALO', breed_name: 'Murrah', body_weight_kg: 500, actual_milk_yield_l: 10, milk_fat_pct: 7 } });
+  ok(buf.status === 200 && Math.abs(buf.data.daily_dm_kg - (8.39 + 0.529 * 10)) < 1e-9 && buf.data.milk_yield_level === 'MEDIUM', 'buffalo uses buffalo table & Murrah Medium range (8.1-15)');
 
   console.log('Cost optimizer (no stock)');
   const t0 = Date.now();
@@ -61,7 +61,7 @@ const animal = {
   ok(cost.status === 200 && cost.data.optimizer_type === 'COST' && cost.data.plan_duration_days === 30, 'COST, 30 days', JSON.stringify(cost.data).slice(0, 200));
   const ns = Object.fromEntries(cost.data.nutrient_summary.map((n) => [n.key, n]));
   ok(ns.dm.supplied >= ns.dm.required - 0.01 && ns.tdn.supplied >= ns.tdn.required - 0.01 && ns.cp.supplied >= ns.cp.required - 0.1, 'DM, TDN, CP requirements met');
-  ok(cost.data.concentrate_share_pct >= 50 - 0.1 && cost.data.concentrate_share_pct <= 60 + 0.1, `concentrate share ${cost.data.concentrate_share_pct}% inside HIGH-level range 50-60%`);
+  ok(cost.data.concentrate_share_pct >= 45 - 0.1 && cost.data.concentrate_share_pct <= 55 + 0.1, `concentrate share ${cost.data.concentrate_share_pct}% inside MEDIUM-level range 45-55%`);
   ok(cost.data.items.every((i) => i.dm_per_day_kg / ns.dm.supplied <= 0.5 + 1e-6), 'no ingredient exceeds its max inclusion level');
   ok(Math.abs(cost.data.total_plan_cost - cost.data.daily_feed_cost * 30) < 0.5, 'total cost = daily cost x 30');
   console.log(`  (round trip ${Date.now() - t0} ms)`);

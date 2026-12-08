@@ -73,13 +73,17 @@ export const translations = {
 
     // Milk Yield Check Modal
     milkYieldCheckTitle: 'Milk Yield Check',
-    optimalYieldEst: 'Optimal Milk Yield (estimated)',
+    optimalYieldEst: 'Optimal Breed Yield (Medium)',
     yourYield: 'Your Milk Yield',
     difference: 'Difference',
+    currentTierLabel: 'Yield Level',
+    yieldTierLow: 'Low',
+    yieldTierMedium: 'Medium',
+    yieldTierHigh: 'High',
     viewNutrientReqBtn: 'View nutrient requirements →',
     yieldBelowNotice: 'Your animal yields {diff} L/day below optimal breed benchmark. Balanced feeding can help improve yield.',
     yieldAboveNotice: 'Your animal is yielding {diff} L/day at or above optimal benchmark.',
-    yieldDisclaimer: 'This estimate is a reference check and does not alter the rigorous ICAR 2024 nutrient requirements.',
+    yieldDisclaimer: 'Based on veterinary-validated breed optimum milk yield standards (Low / Medium / High). Does not alter ICAR 2024 nutrient requirements.',
 
     // Requirements Card
     dailyNutrientReqTitle: 'Daily Nutrient Requirements',
@@ -291,13 +295,17 @@ export const translations = {
 
     // Milk Yield Check Modal
     milkYieldCheckTitle: 'పాల దిగుబడి పరిశీలన',
-    optimalYieldEst: 'ఆదర్శ పాల దిగుబడి (అంచనా)',
+    optimalYieldEst: 'ఆదర్శ జాతి పాల దిగుబడి (మధ్యస్థం)',
     yourYield: 'మీ ప్రస్తుత పాల దిగుబడి',
     difference: 'తేడా',
+    currentTierLabel: 'దిగుబడి స్థాయి',
+    yieldTierLow: 'తక్కువ',
+    yieldTierMedium: 'మధ్యస్థం',
+    yieldTierHigh: 'ఎక్కువ',
     viewNutrientReqBtn: 'పోషక అవసరాలు చూడండి →',
     yieldBelowNotice: 'మీ పశువు ఆదర్శ దిగుబడి కన్నా {diff} లీ/రోజు తక్కువ ఇస్తోంది. సరైన సమతుల్య దాణా ఇవ్వడం ద్వారా పాల దిగుబడిని పెంచవచ్చు.',
     yieldAboveNotice: 'మీ పశువు ఆదర్శ దిగుబడి కన్నా {diff} లీ/రోజు సమానంగా లేదా ఎక్కువగా ఇస్తోంది.',
-    yieldDisclaimer: 'ఈ అంచనా కేవలం సూచన మాత్రమే; ఇది ICAR 2024 శాస్త్రీయ పోషక ప్రమాణాలను ప్రభావితం చేయదు.',
+    yieldDisclaimer: 'వెటర్నరీ నిపుణులు ధృవీకరించిన జాతి ఆదర్శ పాల దిగుబడి ప్రమాణాల ప్రకారం. ఇది ICAR 2024 పోషక అవసరాలను మార్చదు.',
 
     // Requirements Card
     dailyNutrientReqTitle: 'రోజువారీ పోషక అవసరాలు',

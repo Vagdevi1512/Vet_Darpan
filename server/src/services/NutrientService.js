@@ -1,6 +1,6 @@
 const ApiError = require('../utils/ApiError');
 const RequirementRepository = require('../repositories/RequirementRepository');
-const { yieldEstimate } = require('../config/nutritionSettings');
+const { resolveBreedGroup, getBreedGroupMeta } = require('../config/breedYields');
 
 const STAGES = ['EARLY', 'MID', 'LATE', 'DRY'];
 const FIELDS = ['dm_kg', 'tdn_kg', 'me_mcal', 'cp_g', 'mp_g', 'rdp_g', 'rup_g'];
@@ -26,28 +26,32 @@ function interpolate(rows, key) {
 
 function pickLevel(levels, y) {
   const by = Object.fromEntries(levels.map((l) => [l.level, l]));
-  if (y < by.MEDIUM.min_l) return by.LOW;
-  if (by.MEDIUM.max_l != null && y <= by.MEDIUM.max_l) return by.MEDIUM;
-  return by.HIGH;
+  if (by.LOW?.max_l != null && y <= by.LOW.max_l) return by.LOW;
+  if (by.MEDIUM?.max_l != null && y <= by.MEDIUM.max_l) return by.MEDIUM;
+  return by.HIGH || levels[levels.length - 1];
 }
 
-// Informational milk-yield check shown to the farmer before the requirements.
-// Optimal yield = (dry-matter intake capacity - maintenance DM) / DM needed per litre of milk,
-// using this animal's body weight and the ICAR maintenance and per-litre DM values at its fat %.
-// The intake capacity (a percentage of body weight) is a standard nutrition approximation and is
-// NOT from the supplied ICAR table, so the result is flagged as an estimate, not vet-validated.
-function yieldComparison(bw, maintDm, dmPerLitre, actual) {
-  if (!(dmPerLitre > 0)) return null;
-  const capacityDm = (yieldEstimate.dmi_capacity_pct_of_body_weight / 100) * bw;
-  const optimal = Math.max(0, Math.round(((capacityDm - maintDm) / dmPerLitre) * 10) / 10);
+// Veterinary-validated breed-wise optimum milk yield check (Optimum milk yield.docx).
+// Compares the farmer-entered actual milk yield against the breed category's Medium optimum
+// benchmark and classifies the yield into LOW / MEDIUM / HIGH tiers.
+function yieldComparison(animalType, breedGroup, breedMatched, actual, level) {
+  const meta = getBreedGroupMeta(animalType, breedGroup);
+  if (!meta) return null;
+  const optimal = meta.optimal_yield_l;
   const difference = Math.round((optimal - actual) * 10) / 10;
   return {
     optimal_yield_l: optimal,
+    optimal_range_l: meta.ranges.MEDIUM,
     actual_yield_l: actual,
     difference_l: difference,
     status: difference > 0 ? 'BELOW_OPTIMAL' : 'AT_OR_ABOVE_OPTIMAL',
-    validated_by_vets: false,
-    basis: `Estimated for this animal's body weight and milk fat: (${yieldEstimate.dmi_capacity_pct_of_body_weight}% of body weight as dry-matter intake capacity, minus standard maintenance dry matter) divided by dry matter needed per litre of milk. The ${yieldEstimate.dmi_capacity_pct_of_body_weight}% intake capacity is a standard nutritional approximation. Informational only: the nutrient requirements and feed plan use the actual yield.`,
+    breed_group: breedGroup,
+    breed_category_label: meta.label,
+    breed_matched: breedMatched,
+    yield_level: level.level,
+    ranges: meta.ranges,
+    validated_by_vets: true,
+    basis: `Veterinary-validated breed optimum milk yield benchmark for ${meta.label} (Low: ${meta.ranges.LOW} L/day, Medium: ${meta.ranges.MEDIUM} L/day, High: ${meta.ranges.HIGH} L/day). Informational only: the nutrient requirements and feed plan use the actual milk yield.`,
   };
 }
 
@@ -68,10 +72,12 @@ class NutrientService {
     if (!Number.isFinite(y) || y < 0) throw new ApiError(400, 'INVALID_INPUT', 'Actual milk yield must be zero or more litres per day.');
     if (y > 0 && !Number.isFinite(fat)) throw new ApiError(400, 'INVALID_INPUT', 'Milk fat percentage is required when milk yield is above zero.');
 
+    const { group: breedGroup, matched: breedMatched } = resolveBreedGroup(animal_type, breed_name);
+
     const [maintRows, milkRows, levels] = await Promise.all([
       RequirementRepository.icarRows(animal_type, 'MAINTENANCE'),
       RequirementRepository.icarRows(animal_type, 'MILK'),
-      RequirementRepository.milkLevels(animal_type),
+      RequirementRepository.milkLevels(animal_type, breedGroup),
     ]);
     if (!maintRows.length || !milkRows.length || levels.length < 3) {
       throw new ApiError(503, 'REFERENCE_DATA_MISSING', 'Requirement tables are not loaded. Run "npm run seed" on the server.');
@@ -86,7 +92,6 @@ class NutrientService {
       );
     }
     let milk = Object.fromEntries(FIELDS.map((f) => [f, 0]));
-    let comparison = null;
     if (y > 0) {
       milk = interpolate(milkRows, fat);
       if (!milk) {
@@ -98,14 +103,15 @@ class NutrientService {
       }
     }
 
-    if (y > 0) comparison = yieldComparison(bw, maint.dm_kg, milk.dm_kg, y);
+    const level = pickLevel(levels, y);
+    const comparison = y > 0 ? yieldComparison(animal_type, breedGroup, breedMatched, y, level) : null;
     const total = {};
     FIELDS.forEach((f) => { total[f] = Math.max(0, maint[f] + milk[f] * y); });
 
-    const level = pickLevel(levels, y);
     return {
       animal_type,
       breed_name: String(breed_name).trim(),
+      breed_group: breedGroup,
       lactation_stage,
       milk_yield_level: level.level,
       actual_milk_yield_l: y,

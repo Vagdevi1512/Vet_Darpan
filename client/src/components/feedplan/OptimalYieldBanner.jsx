@@ -29,7 +29,10 @@ export function OptimalYieldBanner({ comparison }) {
           {t('optimalYieldAlert') || 'Actual Milk Yield Below Optimal Benchmark'}:
         </span>
         <span style={{ fontSize: 13, color: '#78350f' }}>
-          {t('optimalYieldEst') || 'Optimal'}: <strong style={{ color: '#166534' }}>{comparison.optimal_yield_l} L/d</strong>
+          {t('optimalYieldEst') || 'Optimal'}:{' '}
+          <strong style={{ color: '#166534' }}>
+            {comparison.optimal_yield_l} L/d{comparison.optimal_range_l ? ` (${comparison.optimal_range_l})` : ''}
+          </strong>
           {' | '}
           {t('yourYield') || 'Your'}: <strong style={{ color: '#b45309' }}>{comparison.actual_yield_l} L/d</strong>
           {' | '}

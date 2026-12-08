@@ -1,15 +1,9 @@
 const express = require('express');
 const auth = require('../middleware/authMiddleware');
+const { BREEDS } = require('../config/breedYields');
 
 const router = express.Router();
 router.use(auth);
-
-// Common breeds offered as dropdown suggestions. The breed is a farmer-provided descriptor and does
-// not change the ICAR requirement calculation. "Other" lets the farmer type any breed.
-const BREEDS = {
-  CATTLE: ['Holstein Friesian (HF) cross', 'Jersey cross', 'Sahiwal', 'Gir', 'Red Sindhi', 'Tharparkar', 'Rathi', 'Kankrej', 'Ongole', 'Deoni', 'Local / non-descript'],
-  BUFFALO: ['Murrah', 'Nili-Ravi', 'Jaffarabadi', 'Mehsana', 'Surti', 'Banni', 'Pandharpuri', 'Bhadawari', 'Local / non-descript'],
-};
 
 /**
  * @swagger

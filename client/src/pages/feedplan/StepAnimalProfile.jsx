@@ -201,10 +201,19 @@ export default function StepAnimalProfile({ animal, setAnimal, requirements, set
 }
 
 function YieldPopup({ comparison, onProceed }) {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
+  const isTe = lang === 'te';
   const diff = Number(comparison.difference_l);
   const diffVal = Math.abs(diff);
   const isBelow = diff > 0;
+  const level = comparison.yield_level;
+  const ranges = comparison.ranges;
+
+  const tierLabels = {
+    LOW: t('yieldTierLow') || (isTe ? 'తక్కువ' : 'Low'),
+    MEDIUM: t('yieldTierMedium') || (isTe ? 'మధ్యస్థం' : 'Medium'),
+    HIGH: t('yieldTierHigh') || (isTe ? 'ఎక్కువ' : 'High'),
+  };
 
   return (
     <Modal
@@ -216,12 +225,51 @@ function YieldPopup({ comparison, onProceed }) {
         </PrimaryButton>
       }
     >
+      {comparison.breed_category_label && (
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: 8,
+            padding: '8px 12px',
+            marginBottom: 14,
+            background: '#f8fafc',
+            border: '1px solid #e2e8f0',
+            borderRadius: 8,
+            fontSize: 12.5,
+          }}
+        >
+          <span style={{ fontWeight: 600, color: '#0f172a' }}>
+            {comparison.breed_category_label}
+          </span>
+          {level && (
+            <span
+              style={{
+                padding: '2px 8px',
+                borderRadius: 999,
+                fontWeight: 700,
+                fontSize: 11.5,
+                background: level === 'HIGH' ? '#dcfce7' : level === 'MEDIUM' ? '#dbeafe' : '#fef3c7',
+                color: level === 'HIGH' ? '#166534' : level === 'MEDIUM' ? '#1e40af' : '#92400e',
+              }}
+            >
+              {(t('currentTierLabel') || (isTe ? 'దిగుబడి స్థాయి' : 'Yield Level'))}: {tierLabels[level] || level}
+            </span>
+          )}
+        </div>
+      )}
+
       <div className="card-grid cols-3" style={{ gap: 14 }}>
         <div>
-          <div className="muted" style={{ fontSize: 12 }}>{t('optimalYieldEst') || 'Optimal Yield'}</div>
+          <div className="muted" style={{ fontSize: 12 }}>{t('optimalYieldEst') || 'Optimal Breed Yield (Medium)'}</div>
           <div className="mono" style={{ fontSize: 18, fontWeight: 700, color: '#166534' }}>
             {comparison.optimal_yield_l} L/day
           </div>
+          {comparison.optimal_range_l && (
+            <div className="muted" style={{ fontSize: 11 }}>({comparison.optimal_range_l} L/day)</div>
+          )}
         </div>
         <div>
           <div className="muted" style={{ fontSize: 12 }}>{t('yourYield') || 'Your Yield'}</div>
@@ -236,6 +284,41 @@ function YieldPopup({ comparison, onProceed }) {
           </div>
         </div>
       </div>
+
+      {ranges && (
+        <div
+          style={{
+            marginTop: 14,
+            display: 'grid',
+            gridTemplateColumns: 'repeat(3, 1fr)',
+            gap: 8,
+          }}
+        >
+          {['LOW', 'MEDIUM', 'HIGH'].map((tier) => {
+            const active = level === tier;
+            return (
+              <div
+                key={tier}
+                style={{
+                  padding: '8px 10px',
+                  borderRadius: 8,
+                  border: active ? '1.5px solid #16a34a' : '1px solid #e2e8f0',
+                  background: active ? '#f0fdf4' : '#ffffff',
+                  textAlign: 'center',
+                }}
+              >
+                <div style={{ fontSize: 11, fontWeight: 700, color: active ? '#166534' : '#64748b' }}>
+                  {tierLabels[tier]}
+                </div>
+                <div className="mono" style={{ fontSize: 13, fontWeight: 700, color: '#0f172a', marginTop: 2 }}>
+                  {ranges[tier]} L/d
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
       <p style={{ marginTop: 14, fontSize: 13, color: isBelow ? '#78350f' : '#14532d', lineHeight: 1.5 }}>
         {isBelow
           ? (t('yieldBelowNotice', {
@@ -248,7 +331,7 @@ function YieldPopup({ comparison, onProceed }) {
             }) || `Your animal milk yield meets or exceeds the optimal breed benchmark (${comparison.optimal_yield_l} L/day). Balanced feeding will help sustain this productivity.`)}
       </p>
       <p className="muted" style={{ marginTop: 8, fontSize: 11 }}>
-        {t('yieldDisclaimerSimple') || 'This estimate is an informational reference check to help guide balanced feeding.'}
+        {t('yieldDisclaimer') || 'Based on veterinary-validated breed optimum milk yield standards. Nutrient requirements and feed plan use your entered actual milk yield.'}
       </p>
     </Modal>
   );

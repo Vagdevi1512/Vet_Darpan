@@ -1,8 +1,164 @@
 {
-  "note": "Configuration values that are NOT in the supplied ICAR/vet tables. They are stored in the database (tables milk_yield_levels and ingestion_levels) so vet experts can review and change them without code changes. Every value below is a PLACEHOLDER pending vet confirmation.",
+  "note": "Veterinary-validated breed-wise optimum milk yield classifications (Low / Medium / High) and concentrate inclusion ranges from Optimum milk yield.docx and ICAR 2024 / vet feed tables. Stored in MySQL tables milk_yield_levels and ingestion_levels.",
+  "breed_groups": {
+    "CATTLE": [
+      {
+        "group": "EXOTIC",
+        "label": "Exotic (Holstein Friesian, Jersey)",
+        "breeds": [
+          "Holstein Friesian (Exotic)",
+          "Jersey (Exotic)"
+        ],
+        "optimal_yield_l": 18.6,
+        "ranges": {
+          "LOW": "10–12",
+          "MEDIUM": "12.1–25",
+          "HIGH": "25.1–40"
+        }
+      },
+      {
+        "group": "CROSSBRED",
+        "label": "Crossbred (Holstein Friesian and Jersey crossbreds)",
+        "breeds": [
+          "Holstein Friesian (HF) cross",
+          "Jersey cross"
+        ],
+        "optimal_yield_l": 11.6,
+        "ranges": {
+          "LOW": "6–8",
+          "MEDIUM": "8.1–15",
+          "HIGH": "15.1–21"
+        }
+      },
+      {
+        "group": "INDIGENOUS",
+        "label": "Indigenous (Sahiwal, Gir, Tharparkar)",
+        "breeds": [
+          "Sahiwal",
+          "Gir",
+          "Tharparkar",
+          "Red Sindhi",
+          "Rathi",
+          "Kankrej",
+          "Ongole",
+          "Deoni",
+          "Local / non-descript"
+        ],
+        "optimal_yield_l": 7.6,
+        "ranges": {
+          "LOW": "≤5",
+          "MEDIUM": "5.1–10",
+          "HIGH": "10.1–15"
+        }
+      }
+    ],
+    "BUFFALO": [
+      {
+        "group": "MURRAH",
+        "label": "Murrah",
+        "breeds": [
+          "Murrah"
+        ],
+        "optimal_yield_l": 11.6,
+        "ranges": {
+          "LOW": "6–8",
+          "MEDIUM": "8.1–15",
+          "HIGH": "15.1–21"
+        }
+      },
+      {
+        "group": "GRADED_MURRAH",
+        "label": "Graded Murrah and other breeds (Jaffarabadi, Mehsana)",
+        "breeds": [
+          "Graded Murrah",
+          "Jaffarabadi",
+          "Mehsana",
+          "Nili-Ravi",
+          "Surti",
+          "Banni",
+          "Pandharpuri",
+          "Bhadawari"
+        ],
+        "optimal_yield_l": 6.6,
+        "ranges": {
+          "LOW": "4–5",
+          "MEDIUM": "5.1–8",
+          "HIGH": "8.1–15"
+        }
+      },
+      {
+        "group": "NON_DESCRIPTIVE",
+        "label": "Non Descriptive",
+        "breeds": [
+          "Non Descriptive"
+        ],
+        "optimal_yield_l": 4.1,
+        "ranges": {
+          "LOW": "2–3",
+          "MEDIUM": "3.1–5",
+          "HIGH": "5.1–8"
+        }
+      }
+    ]
+  },
   "milk_yield_levels": [
     {
       "animal_type": "CATTLE",
+      "breed_group": "EXOTIC",
+      "level": "LOW",
+      "min_l": 0,
+      "max_l": 12,
+      "concentrate_min_pct": 40,
+      "concentrate_max_pct": 50
+    },
+    {
+      "animal_type": "CATTLE",
+      "breed_group": "EXOTIC",
+      "level": "MEDIUM",
+      "min_l": 12.1,
+      "max_l": 25,
+      "concentrate_min_pct": 45,
+      "concentrate_max_pct": 55
+    },
+    {
+      "animal_type": "CATTLE",
+      "breed_group": "EXOTIC",
+      "level": "HIGH",
+      "min_l": 25.1,
+      "max_l": null,
+      "concentrate_min_pct": 50,
+      "concentrate_max_pct": 60
+    },
+    {
+      "animal_type": "CATTLE",
+      "breed_group": "CROSSBRED",
+      "level": "LOW",
+      "min_l": 0,
+      "max_l": 8,
+      "concentrate_min_pct": 40,
+      "concentrate_max_pct": 50
+    },
+    {
+      "animal_type": "CATTLE",
+      "breed_group": "CROSSBRED",
+      "level": "MEDIUM",
+      "min_l": 8.1,
+      "max_l": 15,
+      "concentrate_min_pct": 45,
+      "concentrate_max_pct": 55
+    },
+    {
+      "animal_type": "CATTLE",
+      "breed_group": "CROSSBRED",
+      "level": "HIGH",
+      "min_l": 15.1,
+      "max_l": null,
+      "concentrate_min_pct": 50,
+      "concentrate_max_pct": 60
+    },
+    {
+      "animal_type": "CATTLE",
+      "breed_group": "INDIGENOUS",
       "level": "LOW",
       "min_l": 0,
       "max_l": 5,
@@ -11,40 +167,99 @@
     },
     {
       "animal_type": "CATTLE",
+      "breed_group": "INDIGENOUS",
       "level": "MEDIUM",
-      "min_l": 5,
+      "min_l": 5.1,
       "max_l": 10,
       "concentrate_min_pct": 45,
       "concentrate_max_pct": 55
     },
     {
       "animal_type": "CATTLE",
+      "breed_group": "INDIGENOUS",
       "level": "HIGH",
-      "min_l": 10,
+      "min_l": 10.1,
       "max_l": null,
       "concentrate_min_pct": 50,
       "concentrate_max_pct": 60
     },
     {
       "animal_type": "BUFFALO",
+      "breed_group": "MURRAH",
       "level": "LOW",
       "min_l": 0,
-      "max_l": 7,
+      "max_l": 8,
       "concentrate_min_pct": 40,
       "concentrate_max_pct": 50
     },
     {
       "animal_type": "BUFFALO",
+      "breed_group": "MURRAH",
       "level": "MEDIUM",
-      "min_l": 7,
-      "max_l": 14,
+      "min_l": 8.1,
+      "max_l": 15,
       "concentrate_min_pct": 45,
       "concentrate_max_pct": 55
     },
     {
       "animal_type": "BUFFALO",
+      "breed_group": "MURRAH",
       "level": "HIGH",
-      "min_l": 14,
+      "min_l": 15.1,
+      "max_l": null,
+      "concentrate_min_pct": 50,
+      "concentrate_max_pct": 60
+    },
+    {
+      "animal_type": "BUFFALO",
+      "breed_group": "GRADED_MURRAH",
+      "level": "LOW",
+      "min_l": 0,
+      "max_l": 5,
+      "concentrate_min_pct": 40,
+      "concentrate_max_pct": 50
+    },
+    {
+      "animal_type": "BUFFALO",
+      "breed_group": "GRADED_MURRAH",
+      "level": "MEDIUM",
+      "min_l": 5.1,
+      "max_l": 8,
+      "concentrate_min_pct": 45,
+      "concentrate_max_pct": 55
+    },
+    {
+      "animal_type": "BUFFALO",
+      "breed_group": "GRADED_MURRAH",
+      "level": "HIGH",
+      "min_l": 8.1,
+      "max_l": null,
+      "concentrate_min_pct": 50,
+      "concentrate_max_pct": 60
+    },
+    {
+      "animal_type": "BUFFALO",
+      "breed_group": "NON_DESCRIPTIVE",
+      "level": "LOW",
+      "min_l": 0,
+      "max_l": 3,
+      "concentrate_min_pct": 40,
+      "concentrate_max_pct": 50
+    },
+    {
+      "animal_type": "BUFFALO",
+      "breed_group": "NON_DESCRIPTIVE",
+      "level": "MEDIUM",
+      "min_l": 3.1,
+      "max_l": 5,
+      "concentrate_min_pct": 45,
+      "concentrate_max_pct": 55
+    },
+    {
+      "animal_type": "BUFFALO",
+      "breed_group": "NON_DESCRIPTIVE",
+      "level": "HIGH",
+      "min_l": 5.1,
       "max_l": null,
       "concentrate_min_pct": 50,
       "concentrate_max_pct": 60
@@ -71,12 +286,8 @@
     "min_green_fodder_pct_of_dm": 10,
     "min_dry_fodder_pct_of_dm": 10,
     "max_dm_overshoot_factor": 1.1,
-    "min_plan_days": 49,
+    "min_plan_days": 30,
     "max_plan_days": 365,
     "default_feeds_per_day": 2
-  },
-  "yield_estimate": {
-    "note": "Used only for the informational milk-yield popup. Not from the vet tables; placeholder pending vet confirmation.",
-    "dmi_capacity_pct_of_body_weight": 3.0
   }
 }

@@ -9,9 +9,16 @@ class RequirementRepository {
     return rows.map((r) => r.get({ plain: true }));
   }
 
-  async milkLevels(animalType) {
-    const rows = await MilkYieldLevel.findAll({ where: { animal_type: animalType }, order: [['min_l', 'ASC']] });
-    return rows.map((r) => r.get({ plain: true }));
+  async milkLevels(animalType, breedGroup) {
+    const where = breedGroup
+      ? { animal_type: animalType, breed_group: breedGroup }
+      : { animal_type: animalType };
+    const rows = await MilkYieldLevel.findAll({ where, order: [['min_l', 'ASC']] });
+    if (rows.length > 0 || !breedGroup) {
+      return rows.map((r) => r.get({ plain: true }));
+    }
+    const fallback = await MilkYieldLevel.findAll({ where: { animal_type: animalType }, order: [['min_l', 'ASC']] });
+    return fallback.map((r) => r.get({ plain: true }));
   }
 }
 
