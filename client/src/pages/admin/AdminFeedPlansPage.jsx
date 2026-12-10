@@ -158,14 +158,14 @@ export default function AdminFeedPlansPage() {
                       <span className="muted" style={{ marginLeft: 6 }}>({plan.breed_name})</span>
                     </td>
                     <td style={{ padding: '10px 14px' }}>
-                      {plan.body_weight_kg ? `${plan.body_weight_kg} kg` : '—'}
+                      {plan.body_weight_kg ? `${plan.body_weight_kg} kg` : '-'}
                     </td>
                     <td style={{ padding: '10px 14px' }}>
-                      <strong>{plan.actual_milk_yield_l ?? '—'} L/day</strong>
+                      <strong>{plan.actual_milk_yield_l ?? '-'} L/day</strong>
                       {plan.milk_fat_pct ? <span className="muted" style={{ fontSize: 11, marginLeft: 4 }}>({plan.milk_fat_pct}% fat)</span> : null}
                     </td>
                     <td style={{ padding: '10px 14px', fontWeight: 600, color: '#166534' }}>
-                      {plan.daily_feed_cost != null ? formatINR(plan.daily_feed_cost) : '—'}
+                      {plan.daily_feed_cost != null ? formatINR(plan.daily_feed_cost) : '-'}
                     </td>
                     <td style={{ padding: '10px 14px' }}>
                       <Badge type={plan.optimizer_type}>{plan.optimizer_type}</Badge>
@@ -191,7 +191,7 @@ export default function AdminFeedPlansPage() {
       {/* Detail Modal */}
       {selectedPlan && (
         <Modal
-          title={`Feed Plan #${selectedPlan.id} — ${selectedPlan.animal_type} (${selectedPlan.breed_name})`}
+          title={`Feed Plan #${selectedPlan.id} - ${selectedPlan.animal_type} (${selectedPlan.breed_name})`}
           onClose={() => setSelectedPlan(null)}
           footer={
             <SecondaryButton onClick={() => setSelectedPlan(null)}>
@@ -242,7 +242,7 @@ export default function AdminFeedPlansPage() {
                 {selectedPlan.items?.map((item) => (
                   <tr key={item.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
                     <td style={{ padding: '6px 10px', fontWeight: 600 }}>{item.ingredient_name}</td>
-                    <td style={{ padding: '6px 10px', color: '#64748b' }}>{item.category || '—'}</td>
+                    <td style={{ padding: '6px 10px', color: '#64748b' }}>{item.category || '-'}</td>
                     <td style={{ padding: '6px 10px', textAlign: 'right', fontWeight: 600 }}>
                       {Number(item.quantity_per_day_kg).toFixed(2)} kg
                     </td>
@@ -250,7 +250,7 @@ export default function AdminFeedPlansPage() {
                       {Number(item.quantity_per_feed_kg).toFixed(2)} kg
                     </td>
                     <td style={{ padding: '6px 10px', textAlign: 'right', color: '#166534' }}>
-                      {item.cost_per_day != null ? formatINR(item.cost_per_day) : '—'}
+                      {item.cost_per_day != null ? formatINR(item.cost_per_day) : '-'}
                     </td>
                   </tr>
                 ))}

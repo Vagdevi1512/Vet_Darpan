@@ -676,7 +676,7 @@ export default function StepIngredientPrices({
                       {row.required} {row.unit}
                     </td>
                     <td className="mono" style={{ fontSize: 12.5 }}>
-                      {currentNutrients.hasData ? `${row.current} ${row.unit}` : '—'}
+                      {currentNutrients.hasData ? `${row.current} ${row.unit}` : '-'}
                     </td>
                     <td className="mono" style={{ fontSize: 12.5 }}>
                       {currentNutrients.hasData ? (
@@ -684,7 +684,7 @@ export default function StepIngredientPrices({
                           {row.diff > 0 ? `+${row.diff}` : row.diff} {row.unit} ({row.statusText})
                         </span>
                       ) : (
-                        <span style={{ color: '#94a3b8' }}>—</span>
+                        <span style={{ color: '#94a3b8' }}>-</span>
                       )}
                     </td>
                   </tr>

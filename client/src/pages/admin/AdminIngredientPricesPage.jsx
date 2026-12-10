@@ -268,7 +268,7 @@ export default function AdminIngredientPricesPage() {
             <DataTable
               columns={[
                 { key: 'state', label: 'State', sortable: true, render: (r) => r.state || 'National (All States)' },
-                { key: 'district', label: 'District', render: (r) => r.district || '—' },
+                { key: 'district', label: 'District', render: (r) => r.district || '-' },
                 {
                   key: 'price_per_kg',
                   label: 'Price per kg',

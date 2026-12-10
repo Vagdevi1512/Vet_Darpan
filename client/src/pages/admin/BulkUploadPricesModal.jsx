@@ -38,14 +38,14 @@ export function BulkUploadPricesModal({ onClose, onSuccess }) {
           return parsed.slice(0, 10).map((r) => ({
             name: r.name || r.ingredient || r.feed,
             price: r.price != null ? r.price : r.price_per_kg,
-            state: r.state || '—',
-            district: r.district || '—',
+            state: r.state || '-',
+            district: r.district || '-',
           }));
         }
         const target = parsed.prices && typeof parsed.prices === 'object' ? parsed.prices : parsed;
         return Object.entries(target)
           .slice(0, 10)
-          .map(([k, v]) => ({ name: k, price: v, state: '—', district: '—' }));
+          .map(([k, v]) => ({ name: k, price: v, state: '-', district: '-' }));
       }
       // CSV preview
       const lines = trimmed.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
@@ -57,8 +57,8 @@ export function BulkUploadPricesModal({ onClose, onSuccess }) {
         return {
           name: parts[0] || '',
           price: parts[1] || '',
-          state: parts[2] || '—',
-          district: parts[3] || '—',
+          state: parts[2] || '-',
+          district: parts[3] || '-',
         };
       });
     } catch {

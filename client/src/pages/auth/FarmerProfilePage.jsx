@@ -279,14 +279,14 @@ export default function FarmerProfilePage() {
                       <span className="muted" style={{ marginLeft: 6 }}>({p.breed_name})</span>
                     </td>
                     <td style={{ padding: '10px 12px' }}>
-                      {p.body_weight_kg ? `${p.body_weight_kg} kg` : '—'}
+                      {p.body_weight_kg ? `${p.body_weight_kg} kg` : '-'}
                     </td>
                     <td style={{ padding: '10px 12px' }}>
-                      <strong style={{ color: '#166534' }}>{p.actual_milk_yield_l ?? '—'} L/day</strong>
+                      <strong style={{ color: '#166534' }}>{p.actual_milk_yield_l ?? '-'} L/day</strong>
                       {p.milk_fat_pct ? <span className="muted" style={{ fontSize: 11, marginLeft: 4 }}>({p.milk_fat_pct}% fat)</span> : null}
                     </td>
                     <td style={{ padding: '10px 12px', fontWeight: 600 }}>
-                      {p.daily_feed_cost != null ? formatINR(p.daily_feed_cost) : '—'}
+                      {p.daily_feed_cost != null ? formatINR(p.daily_feed_cost) : '-'}
                     </td>
                     <td style={{ padding: '10px 12px' }}>
                       <Badge type={p.optimizer_type}>{p.optimizer_type}</Badge>
@@ -319,7 +319,7 @@ export default function FarmerProfilePage() {
       {/* Plan Detail Modal */}
       {selectedPlan && (
         <Modal
-          title={`Feed Plan #${selectedPlan.id} — ${selectedPlan.animal_type} (${selectedPlan.breed_name})`}
+          title={`Feed Plan #${selectedPlan.id} - ${selectedPlan.animal_type} (${selectedPlan.breed_name})`}
           onClose={() => setSelectedPlan(null)}
           footer={
             <SecondaryButton onClick={() => setSelectedPlan(null)}>
@@ -364,7 +364,7 @@ export default function FarmerProfilePage() {
                       {Number(item.quantity_per_feed_kg).toFixed(2)} kg
                     </td>
                     <td style={{ padding: '6px 10px', textAlign: 'right', color: '#166534' }}>
-                      {item.cost_per_day != null ? formatINR(item.cost_per_day) : '—'}
+                      {item.cost_per_day != null ? formatINR(item.cost_per_day) : '-'}
                     </td>
                   </tr>
                 ))}

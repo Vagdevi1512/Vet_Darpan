@@ -181,7 +181,7 @@ export default function AdminTranslationsPage() {
               return (
                 <div key={l.code} style={{ display: 'flex', justifyContent: 'space-between' }}>
                   <span>{l.label} (<code>{l.code}</code>):</span>
-                  <strong>{s ? `${s.translated} / ${s.total} (${s.percent}%)` : '—'}</strong>
+                  <strong>{s ? `${s.translated} / ${s.total} (${s.percent}%)` : '-'}</strong>
                 </div>
               );
             })}
@@ -290,7 +290,7 @@ export default function AdminTranslationsPage() {
                         {r[l.code] ? (
                           <span>{r[l.code]}</span>
                         ) : (
-                          <span style={{ color: '#cbd5e1', fontStyle: 'italic' }}>— missing —</span>
+                          <span style={{ color: '#cbd5e1', fontStyle: 'italic' }}>- missing -</span>
                         )}
                       </td>
                     ))}

@@ -183,12 +183,12 @@ export default function DashboardPage() {
                         </td>
                         <td style={{ padding: '10px 12px' }}>
                           <span style={{ fontWeight: 700, color: '#166534' }}>
-                            {p.actual_milk_yield_l != null ? `${p.actual_milk_yield_l} L/day` : '—'}
+                            {p.actual_milk_yield_l != null ? `${p.actual_milk_yield_l} L/day` : '-'}
                           </span>
                           {p.milk_fat_pct ? <span className="muted" style={{ fontSize: 11, marginLeft: 4 }}>({p.milk_fat_pct}% fat)</span> : null}
                         </td>
                         <td style={{ padding: '10px 12px', fontWeight: 600 }}>
-                          {p.daily_feed_cost != null ? formatINR(p.daily_feed_cost) : '—'}
+                          {p.daily_feed_cost != null ? formatINR(p.daily_feed_cost) : '-'}
                         </td>
                         <td style={{ padding: '10px 12px' }}>
                           <Badge type={p.optimizer_type}>{p.optimizer_type}</Badge>
@@ -216,7 +216,7 @@ export default function DashboardPage() {
       {/* Plan Detail Modal */}
       {selectedPlanDetail && (
         <Modal
-          title={`Feed Plan #${selectedPlanDetail.id} — ${selectedPlanDetail.animal_type} (${selectedPlanDetail.breed_name})`}
+          title={`Feed Plan #${selectedPlanDetail.id} - ${selectedPlanDetail.animal_type} (${selectedPlanDetail.breed_name})`}
           onClose={() => setSelectedPlanDetail(null)}
           footer={
             <SecondaryButton onClick={() => setSelectedPlanDetail(null)}>
@@ -261,7 +261,7 @@ export default function DashboardPage() {
                       {Number(item.quantity_per_feed_kg).toFixed(2)} kg
                     </td>
                     <td style={{ padding: '6px 10px', textAlign: 'right', color: '#166534' }}>
-                      {item.cost_per_day != null ? formatINR(item.cost_per_day) : '—'}
+                      {item.cost_per_day != null ? formatINR(item.cost_per_day) : '-'}
                     </td>
                   </tr>
                 ))}

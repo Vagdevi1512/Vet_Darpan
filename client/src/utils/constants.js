@@ -43,7 +43,7 @@ export function gapSeverity(gapValue, requirementValue) {
 }
 
 export function formatINR(amount) {
-  if (amount === null || amount === undefined) return '—';
+  if (amount === null || amount === undefined) return '-';
   return `₹${Number(amount).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
 }
 
