@@ -84,11 +84,15 @@ class FeedPlanService {
     return plan.id;
   }
 
-  // BR-07: a farmer can only see their own plans. Admins may see all (for analytics).
+  // BR-07: a farmer can only see their own plans. Admins & vet experts may see all (for field analysis).
   async get(id, user) {
+    if (!user || user.is_guest || !user.mobile_number) {
+      throw new ApiError(401, 'AUTH_REQUIRED', 'Please log in to view saved feed plans.');
+    }
     const plan = await FeedPlanRepository.findById(id);
     if (!plan) throw new ApiError(404, 'PLAN_NOT_FOUND', 'Feed plan not found.');
-    if (plan.user_mobile && user?.mobile_number && plan.user_mobile !== user.mobile_number && user.role !== 'ADMIN' && user.role !== 'VET_EXPERT') {
+    const isStaff = user.role === 'ADMIN' || user.role === 'VET_EXPERT';
+    if (!isStaff && plan.user_mobile !== user.mobile_number) {
       throw new ApiError(403, 'FORBIDDEN', 'Access denied.');
     }
     return plan;
@@ -101,6 +105,9 @@ class FeedPlanService {
   }
 
   async list({ userMobile, scopeAll, page = 1, limit = 10 }) {
+    if (!scopeAll && !userMobile) {
+      throw new ApiError(401, 'AUTH_REQUIRED', 'Please log in to view saved feed plans.');
+    }
     const p = Math.max(1, Number(page) || 1);
     const l = Math.min(100, Math.max(1, Number(limit) || 10));
     const { rows, count } = await FeedPlanRepository.list({ userMobile, scopeAll, offset: (p - 1) * l, limit: l });

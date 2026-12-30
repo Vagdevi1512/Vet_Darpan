@@ -25,7 +25,10 @@ class FeedPlanRepository {
 
   list({ userMobile, scopeAll, offset, limit }) {
     const where = { active: true };
-    if (!scopeAll && userMobile) {
+    if (!scopeAll) {
+      if (!userMobile) {
+        return Promise.resolve({ rows: [], count: 0 });
+      }
       where.user_mobile = userMobile;
     }
     return FeedPlan.findAndCountAll({

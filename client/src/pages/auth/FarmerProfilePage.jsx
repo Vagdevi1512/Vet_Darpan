@@ -64,6 +64,20 @@ export default function FarmerProfilePage() {
     }
   }
 
+  async function handleDownloadPdf(planId) {
+    try {
+      const res = await feedPlansApi.exportPdf(planId);
+      const url = URL.createObjectURL(new Blob([res.data], { type: 'application/pdf' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `feed-plan-${planId}.pdf`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      alert(err?.response?.data?.message || 'Failed to download PDF report.');
+    }
+  }
+
   async function handleDeletePlan(planId) {
     if (!window.confirm(t('confirmDeletePlan') || 'Are you sure you want to delete this feed plan?')) return;
     try {
@@ -322,9 +336,14 @@ export default function FarmerProfilePage() {
           title={`Feed Plan #${selectedPlan.id} - ${selectedPlan.animal_type} (${selectedPlan.breed_name})`}
           onClose={() => setSelectedPlan(null)}
           footer={
-            <SecondaryButton onClick={() => setSelectedPlan(null)}>
-              {t('close') || 'Close'}
-            </SecondaryButton>
+            <>
+              <PrimaryButton onClick={() => handleDownloadPdf(selectedPlan.id)}>
+                {t('downloadPdfBtn') || 'Download PDF Report'}
+              </PrimaryButton>
+              <SecondaryButton onClick={() => setSelectedPlan(null)}>
+                {t('close') || 'Close'}
+              </SecondaryButton>
+            </>
           }
         >
           <div>

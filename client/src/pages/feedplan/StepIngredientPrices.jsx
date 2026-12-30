@@ -525,7 +525,7 @@ export default function StepIngredientPrices({
                     {t('thTotalStock') || (isTe ? 'నిల్వ (కిలోలు)' : 'Stock (kg)')}
                   </th>
                   <th style={{ position: 'sticky', top: 0, zIndex: 10, background: 'var(--surface)' }}>
-                    {t('thPrice') || (isTe ? 'ధర (₹/కిలో)' : 'Price (₹/కిలో)')}
+                    {t('thPrice') || (isTe ? 'ధర (₹/కిలో)' : 'Price (₹/kg)')}
                   </th>
                   <th style={{ position: 'sticky', top: 0, zIndex: 10, background: 'var(--surface)', textAlign: 'center' }}>
                     {t('thSource') || (isTe ? 'స్థితి' : 'Status')}

@@ -2,7 +2,8 @@ import { useLanguage } from '../../context/LanguageContext';
 import { Badge } from '../ui/Badge';
 
 export function OptimalYieldBanner({ comparison }) {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
+  const isTe = lang === 'te';
   if (!comparison || !(Number(comparison.difference_l) > 0)) return null;
 
   const diffVal = Math.abs(comparison.difference_l);
@@ -24,23 +25,23 @@ export function OptimalYieldBanner({ comparison }) {
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-        <Badge type="warning">{t('yieldCheckBadge') || 'Yield Check'}</Badge>
+        <Badge type="warning">{t('yieldCheckBadge') || (isTe ? 'దిగుబడి పరిశీలన' : 'Yield Check')}</Badge>
         <span style={{ fontSize: 13, fontWeight: 700, color: '#92400e' }}>
-          {t('optimalYieldAlert') || 'Actual Milk Yield Below Optimal Benchmark'}:
+          {t('optimalYieldAlert') || (isTe ? 'పాల దిగుబడి ఆదర్శ స్థాయి కంటే తక్కువగా ఉంది' : 'Actual Milk Yield Below Optimal Benchmark')}:
         </span>
         <span style={{ fontSize: 13, color: '#78350f' }}>
-          {t('optimalYieldEst') || 'Optimal'}:{' '}
+          {t('optimalYieldEst') || (isTe ? 'ఆదర్శం' : 'Optimal')}:{' '}
           <strong style={{ color: '#166534' }}>
-            {comparison.optimal_yield_l} L/d{comparison.optimal_range_l ? ` (${comparison.optimal_range_l})` : ''}
+            {comparison.optimal_yield_l} {isTe ? 'లీ/రో' : 'L/d'}{comparison.optimal_range_l ? ` (${comparison.optimal_range_l})` : ''}
           </strong>
           {' | '}
-          {t('yourYield') || 'Your'}: <strong style={{ color: '#b45309' }}>{comparison.actual_yield_l} L/d</strong>
+          {t('yourYield') || (isTe ? 'మీది' : 'Your')}: <strong style={{ color: '#b45309' }}>{comparison.actual_yield_l} {isTe ? 'లీ/రో' : 'L/d'}</strong>
           {' | '}
-          {t('difference') || 'Gap'}: <strong style={{ color: '#dc2626' }}>-{diffVal} L/d</strong>
+          {t('difference') || (isTe ? 'లోటు' : 'Gap')}: <strong style={{ color: '#dc2626' }}>-{diffVal} {isTe ? 'లీ/రో' : 'L/d'}</strong>
         </span>
       </div>
       <div style={{ fontSize: 12, color: '#b45309', fontWeight: 500 }}>
-        {t('balancedFeedingNote') || 'Balanced feeding helps reach optimal milk production.'}
+        {t('balancedFeedingNote') || (isTe ? 'సమతుల్య దాణా ద్వారా ఆదర్శ పాల దిగుబడిని సాధించవచ్చు.' : 'Balanced feeding helps reach optimal milk production.')}
       </div>
     </div>
   );

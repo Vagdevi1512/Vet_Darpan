@@ -1,5 +1,6 @@
 const express = require('express');
 const asyncHandler = require('../utils/asyncHandler');
+const { strictAuth } = require('../middleware/authMiddleware');
 const auth = require('../middleware/authMiddleware');
 const { RANK } = require('../middleware/rbacMiddleware');
 const { optimizeRateLimiter } = require('../middleware/rateLimit');
@@ -35,11 +36,11 @@ router.post('/optimize', optimizeRateLimiter, asyncHandler(async (req, res) => {
  *     summary: List own feed plans (admins see all)
  *     tags: [Feed Plans]
  */
-router.post('/', asyncHandler(async (req, res) => {
+router.post('/', strictAuth, asyncHandler(async (req, res) => {
   res.status(201).json({ plan_id: await FeedPlanService.save(req.user.mobile_number, req.body) });
 }));
 
-router.get('/', asyncHandler(async (req, res) => {
+router.get('/', strictAuth, asyncHandler(async (req, res) => {
   res.json(await FeedPlanService.list({
     userMobile: req.user.mobile_number,
     scopeAll: RANK[req.user.role] >= RANK.VET_EXPERT,
@@ -58,11 +59,11 @@ router.get('/', asyncHandler(async (req, res) => {
  *     summary: Soft-delete a saved feed plan
  *     tags: [Feed Plans]
  */
-router.get('/:id', asyncHandler(async (req, res) => {
+router.get('/:id', strictAuth, asyncHandler(async (req, res) => {
   res.json(await FeedPlanService.get(req.params.id, req.user));
 }));
 
-router.delete('/:id', asyncHandler(async (req, res) => {
+router.delete('/:id', strictAuth, asyncHandler(async (req, res) => {
   res.json(await FeedPlanService.remove(req.params.id, req.user));
 }));
 
@@ -73,7 +74,7 @@ router.delete('/:id', asyncHandler(async (req, res) => {
  *     summary: Export a saved feed plan as PDF (UC-15)
  *     tags: [Feed Plans]
  */
-router.get('/:id/export', asyncHandler(async (req, res) => {
+router.get('/:id/export', strictAuth, asyncHandler(async (req, res) => {
   Pdf.feedPlanPdf(await FeedPlanService.get(req.params.id, req.user), res);
 }));
 

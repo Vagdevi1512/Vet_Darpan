@@ -39,6 +39,7 @@ const animal = {
   const testMobile = `+919888${Math.floor(100000 + Math.random() * 900000)}`;
   const regAttempt = await call('POST', '/api/auth/register', { body: { mobile_number: testMobile, name: 'Other User', password: 'Other@12345' } });
   ok(regAttempt.status === 201 && regAttempt.data.access_token, 'farmer sign-up works');
+  token2 = regAttempt.data?.access_token || null;
 
   console.log('Requirements (ICAR 2024, interpolated)');
   const r450 = await call('POST', '/api/nutrients/requirements', { token, body: { ...animal, actual_milk_yield_l: 0 } });
@@ -103,12 +104,21 @@ const animal = {
   ok(saved.status === 201 && saved.data.plan_id, 'plan saved (AC-12-07)');
   const got = await call('GET', `/api/feed-plans/${saved.data.plan_id}`, { token });
   ok(got.status === 200 && got.data.items.length > 0 && got.data.breed_name === animal.breed_name && got.data.animal_type === 'CATTLE', 'animal snapshot + items stored (AC-12-08)');
+  const guestList = await call('GET', '/api/feed-plans');
+  ok(guestList.status === 401, 'guest cannot list saved plans (401)', String(guestList.status));
+  const guestRead = await call('GET', `/api/feed-plans/${saved.data.plan_id}`);
+  ok(guestRead.status === 401, 'guest cannot read a saved plan (401)', String(guestRead.status));
+  const guestExport = await call('GET', `/api/feed-plans/${saved.data.plan_id}/export`, { raw: true });
+  ok(guestExport.status === 401, 'guest cannot export a saved plan (401)', String(guestExport.status));
   if (token2) {
     const other = await call('GET', `/api/feed-plans/${saved.data.plan_id}`, { token: token2 });
     ok(other.status === 403, 'another farmer cannot read my plan (BR-07)', String(other.status));
     const otherPdf = await call('GET', `/api/feed-plans/${saved.data.plan_id}/export`, { token: token2, raw: true });
-    ok(otherPdf.status === 403, 'another farmer cannot export my plan');
+    ok(otherPdf.status === 403, 'another farmer cannot export my plan', String(otherPdf.status));
+    const otherDel = await call('DELETE', `/api/feed-plans/${saved.data.plan_id}`, { token: token2 });
+    ok(otherDel.status === 403, 'another farmer cannot delete my plan', String(otherDel.status));
   }
+  await User.destroy({ where: { mobile_number: testMobile } });
   const adminGet = await call('GET', `/api/feed-plans/${saved.data.plan_id}`, { token: adminTok });
   ok(adminGet.status === 200, 'admin can view any plan');
   const pdf = await call('GET', `/api/feed-plans/${saved.data.plan_id}/export`, { token, raw: true });

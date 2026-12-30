@@ -48,6 +48,7 @@ export const feedPlansApi = {
   list: (params) => client.get('/feed-plans', { params }),
   get: (id) => client.get(`/feed-plans/${id}`),
   remove: (id) => client.delete(`/feed-plans/${id}`),
+  exportPdf: (id) => client.get(`/feed-plans/${id}/export`, { responseType: 'blob' }),
 };
 
 export const translationsApi = {

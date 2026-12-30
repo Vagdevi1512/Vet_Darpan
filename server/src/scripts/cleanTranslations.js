@@ -142,6 +142,24 @@ async function cleanTranslations() {
     );
   }
 
+  // Also sync all keys from server/data/translations.json so DB reaches 100% EN/TE coverage
+  const fs = require('fs');
+  const path = require('path');
+  const jsonPath = path.resolve(__dirname, '../../data/translations.json');
+  if (fs.existsSync(jsonPath)) {
+    const parsed = JSON.parse(fs.readFileSync(jsonPath, 'utf-8'));
+    const enMap = parsed?.translations?.en || {};
+    const teMap = parsed?.translations?.te || {};
+    const allKeys = Array.from(new Set([...Object.keys(enMap), ...Object.keys(teMap)]));
+    for (const key of allKeys) {
+      await sequelize.query(
+        'INSERT INTO translations (`key`, `category`, `en`, `te`, `created_at`, `updated_at`) VALUES (:key, \'general\', :en, :te, NOW(), NOW()) ON DUPLICATE KEY UPDATE `en` = VALUES(`en`), `te` = VALUES(`te`), `updated_at` = NOW()',
+        { replacements: { key, en: enMap[key] || '', te: teMap[key] || '' } }
+      );
+    }
+    console.log(`Synced ${allKeys.length} translation keys from data/translations.json.`);
+  }
+
   console.log('Fixed Telugu strings.');
   await sequelize.close();
 }

@@ -11,7 +11,7 @@ import { formatINR } from '../utils/constants';
 
 export default function DashboardPage() {
   const { user } = useAuth();
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   const navigate = useNavigate();
 
   const [selectedLivestock, setSelectedLivestock] = useState('CATTLE');

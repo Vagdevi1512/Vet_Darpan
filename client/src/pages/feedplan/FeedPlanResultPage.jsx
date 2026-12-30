@@ -21,7 +21,9 @@ export default function FeedPlanResultPage() {
   const { showToast } = useToast();
 
   const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState(false);
+  const [savedPlanId, setSavedPlanId] = useState(null);
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
+  const saved = savedPlanId !== null;
 
   function formatNotification(text) {
     if (!text) return null;
@@ -71,13 +73,31 @@ export default function FeedPlanResultPage() {
     setSaving(true);
     try {
       const planName = `${state.payload.animal.breed_name || 'Animal'} - ${new Date().toLocaleDateString()}`;
-      await feedPlansApi.save({ ...state.payload, plan_name: planName });
-      setSaved(true);
-      showToast(t('planSavedSuccess') || 'Feed plan saved successfully to your profile!', 'success');
+      const { data: savedData } = await feedPlansApi.save({ ...state.payload, plan_name: planName });
+      setSavedPlanId(savedData?.plan_id || true);
+      showToast(t('planSavedSuccess') || (isTe ? 'దాణా ప్రణాళిక మీ ప్రొఫైల్‌లో సేవ్ చేయబడింది!' : 'Feed plan saved successfully to your profile!'), 'success');
     } catch (err) {
       showToast(getErrorMessage(err, 'Failed to save feed plan.'), 'error');
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function handleDownloadPdf() {
+    if (!savedPlanId || savedPlanId === true) return;
+    setDownloadingPdf(true);
+    try {
+      const res = await feedPlansApi.exportPdf(savedPlanId);
+      const url = URL.createObjectURL(new Blob([res.data], { type: 'application/pdf' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `feed-plan-${savedPlanId}.pdf`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      showToast(getErrorMessage(err, isTe ? 'PDF డౌన్‌లోడ్ విఫలమైంది.' : 'Failed to download PDF report.'), 'error');
+    } finally {
+      setDownloadingPdf(false);
     }
   }
 
@@ -344,6 +364,12 @@ export default function FeedPlanResultPage() {
           </Link>
         )}
 
+        {savedPlanId && savedPlanId !== true && (
+          <SecondaryButton onClick={handleDownloadPdf} loading={downloadingPdf}>
+            {t('downloadPdfBtn') || (isTe ? 'PDF నివేదిక డౌన్‌లోడ్' : 'Download PDF Report')}
+          </SecondaryButton>
+        )}
+
         <SecondaryButton onClick={() => window.print()}>
           {t('printRation') || (isTe ? 'దాణా ప్రణాళికను ప్రింట్ చేయండి' : 'Print Ration')}
         </SecondaryButton>
@@ -351,13 +377,13 @@ export default function FeedPlanResultPage() {
 
       {!user && (
         <p className="muted" style={{ marginTop: 14, fontSize: 13, textAlign: 'center' }}>
-          {t('loginSaveTip') || 'Want to save this ration to track animal improvements over time?'}{' '}
+          {t('loginSaveTip') || (isTe ? 'కాలక్రమేణా పశువుల పురోగతిని ట్రాక్ చేయడానికి ఈ ప్రణాళికను సేవ్ చేయాలనుకుంటున్నారా?' : 'Want to save this ration to track animal improvements over time?')}{' '}
           <Link to="/register" style={{ fontWeight: 600, color: '#166534' }}>
-            {t('signUpPrompt') || 'Sign up for free'}
+            {t('signUpPrompt') || (isTe ? 'ఉచితంగా నమోదు చేసుకోండి' : 'Sign up for free')}
           </Link>{' '}
-          {t('or') || 'or'}{' '}
+          {t('or') || (isTe ? 'లేదా' : 'or')}{' '}
           <Link to="/login" style={{ fontWeight: 600, color: '#166534' }}>
-            {t('login') || 'Log in'}
+            {t('login') || (isTe ? 'లాగిన్ అవ్వండి' : 'Log in')}
           </Link>
         </p>
       )}
